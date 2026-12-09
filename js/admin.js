@@ -237,6 +237,44 @@ const DS = {
       console.error(e);
     }
   },
+  async getPublicDocs() {
+    const defaultCats = ['請購表單', '供應商報價', '作業規範 SOP', '其他公版'];
+    if (!this.isConfigured()) return { categories: defaultCats, list: [] };
+    try {
+      const snap = await db.collection('systemConfig').doc('publicDocs').get();
+      if (!snap.exists) return { categories: defaultCats, list: [] };
+      const data = snap.data() || {};
+      const cats = Array.isArray(data.categories) && data.categories.length ? data.categories : defaultCats;
+      const list = Array.isArray(data.list) ? data.list : [];
+      return { categories: cats, list };
+    } catch (e) {
+      console.error('getPublicDocs error:', e);
+      return { categories: defaultCats, list: [] };
+    }
+  },
+  async savePublicDocs(payload) {
+    if (!this.isConfigured()) throw new Error('請先設定 Firebase 連線');
+    await db.collection('systemConfig').doc('publicDocs').set({
+      categories: payload.categories,
+      list: payload.list,
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+  },
+  async getPublicDocStats() {
+    if (!this.isConfigured()) return { counts: {}, lastDownloadedAt: {} };
+    try {
+      const snap = await db.collection('systemConfig').doc('publicDocStats').get();
+      if (!snap.exists) return { counts: {}, lastDownloadedAt: {} };
+      const data = snap.data() || {};
+      return {
+        counts: data.counts || {},
+        lastDownloadedAt: data.lastDownloadedAt || {}
+      };
+    } catch (e) {
+      console.error('getPublicDocStats error:', e);
+      return { counts: {}, lastDownloadedAt: {} };
+    }
+  },
   async getKeywords() {
     if (!this.isConfigured()) return [];
     try {
@@ -574,6 +612,12 @@ async function init(){
     S.admins=await DS.getAdmins();
   S.whitelist=await DS.getWhitelist();
   S.mailGroups=await DS.getMailGroups();
+  try {
+    const pd = await DS.getPublicDocs();
+    S.publicDocs = pd.list || [];
+    S.publicDocCategories = pd.categories || ['請購表單', '供應商報價', '作業規範 SOP', '其他公版'];
+    updateSidebarPublicDocBadge();
+  } catch (e) { console.warn('publicDocs preload warning:', e); }
   
   if (S.whitelist.length === 0) {
     S.whitelist = "JunWei Wu 吳俊緯 <JunWeiWu@youbike.com.tw>; Jiyu Gu 顧致宇 <JiyuGu@youbike.com.tw>; Lucas Wang 王文樺 <LucasWang@youbike.com.tw>; Mars Lin 林瑋泰 <MarsLin@youbike.com.tw>; George Chen 陳俊帆 <GeorgeChen@youbike.com.tw>; Sherry Lu 呂淑意 <SherryLu@youbike.com.tw>; Jane Chuang 莊佳誼 <JaneChuang@youbike.com.tw>; Beichen Ren 任北辰 <BeichenRen@youbike.com.tw>; Ruby Chen 陳恩柔 <RubyChen2@youbike.com.tw>; Wei Wan 萬偉 <WeiWan@youbike.com.tw>; Sinan Lin 林信安 <SinanLin@youbike.com.tw>; Tank Lin 林育民 <TankLin@youbike.com.tw>; Clon Huang 黃龍輝 <ClonHuang@youbike.com.tw>; HsuWei Chu 朱栩葳 <HsuWeiChu@youbike.com.tw>; XinRay Hung 洪訢睿 <XinRayHung@youbike.com.tw>; Shuni NI 倪順一 <ShuniNI@youbike.com.tw>; Chiahsiu Li 李嘉修 <ChiahsiuLi@youbike.com.tw>; Boa Chen 陳漢全 <BoaChen@youbike.com.tw>; YiMin Chiu 邱宜敏 <YiMinChiu@youbike.com.tw>; Bruce Lin 林渝軒 <BruceLin@youbike.com.tw>; RuXuan Zhang 張挐瑄 <RuXuanZhang@youbike.com.tw>; Cola Wu 吳建穎 <ColaWu@youbike.com.tw>; JianDe Liu 劉建德 <JianDeLiu@youbike.com.tw>; Sam Huang 黃聖育 <SamHuang@youbike.com.tw>; ZihYue Li 李子岳 <ZihYueLi@youbike.com.tw>; Zoey Lin 林言柔 <ZoeyLin@youbike.com.tw>; ShuChi Lu 呂淑綺 <ShuChiLu@youbike.com.tw>; Colin Tang 唐仕伀 <ColinTang@youbike.com.tw>; Hanley Fu 傅涵立 <HanleyFu@youbike.com.tw>; Ringka Huang 黃仁瑱 <RingkaHuang@youbike.com.tw>; Kevin Chang 張浩 <KevinChang@youbike.com.tw>; Aidpan Chen 陳麒任 <AidpanChen@youbike.com.tw>; Jerry Hsu 徐嘉鴻 <JHsu@youbike.com.tw>; Wendy Lu 盧瑞云 <WendyLu@youbike.com.tw>; Ruowei Wang 王若維 <RuoweiWang@youbike.com.tw>; Yun Chen 陳韻欣 <YunChen@youbike.com.tw>; Ryan Peng 彭上維 <RyanPeng@youbike.com.tw>; Michael Chien 簡榮德 <MichaelChien@youbike.com.tw>; Hank Tsai 蔡瀚緯 <HankTsai@youbike.com.tw>; MingXiao Lin 林明孝 <MingXiaoLin@youbike.com.tw>; Chenlong Pai 白正隆 <ChenlongPai@youbike.com.tw>; QiZhong Huang 黃啟中 <QiZhongHuang@youbike.com.tw>".split('; ').map(s => { const m = s.match(/(.+)\s<(.+)>/); return m ? { name: m[1].trim(), email: m[2].trim() } : null; }).filter(Boolean);
@@ -4510,5 +4554,534 @@ function filterAudList() {
     }
   });
 }
+
+// ==========================================
+// 採購公版文件庫管理中心 (Admin Public Document Library)
+// ==========================================
+const DEFAULT_PDOC_CATS = ['請購表單', '供應商報價', '作業規範 SOP', '其他公版'];
+let _pdocPendingFile = null;
+let _pdocReplaceTargetId = null;
+let _pdocFilterCat = 'ALL';
+let _pdocStats = { counts: {}, lastDownloadedAt: {} };
+
+function pdocEsc(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function pdocFormatSize(bytes) {
+  const b = Number(bytes || 0);
+  if (!b) return '';
+  if (b < 1024) return b + ' B';
+  if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+  return (b / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+function pdocFormatDate(iso) {
+  if (!iso) return '-';
+  try {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}/${m}/${day}`;
+  } catch (e) {
+    return String(iso).slice(0, 10);
+  }
+}
+
+function pdocGetExtMeta(fileName) {
+  const ext = (String(fileName || '').split('.').pop() || '').toLowerCase();
+  if (['xls', 'xlsx', 'csv'].includes(ext)) {
+    return { ext: 'EXCEL', icon: '📊', bg: 'bg-emerald-50 border-emerald-200 text-emerald-700', pill: 'bg-emerald-100 text-emerald-800' };
+  }
+  if (['doc', 'docx'].includes(ext)) {
+    return { ext: 'WORD', icon: '📘', bg: 'bg-blue-50 border-blue-200 text-blue-700', pill: 'bg-blue-100 text-blue-800' };
+  }
+  if (ext === 'pdf') {
+    return { ext: 'PDF', icon: '📕', bg: 'bg-rose-50 border-rose-200 text-rose-700', pill: 'bg-rose-100 text-rose-800' };
+  }
+  if (['ppt', 'pptx'].includes(ext)) {
+    return { ext: 'PPT', icon: '📙', bg: 'bg-amber-50 border-amber-200 text-amber-700', pill: 'bg-amber-100 text-amber-800' };
+  }
+  if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) {
+    return { ext: '圖片', icon: '🖼️', bg: 'bg-violet-50 border-violet-200 text-violet-700', pill: 'bg-violet-100 text-violet-800' };
+  }
+  return { ext: (ext || 'FILE').toUpperCase().slice(0, 6), icon: '📄', bg: 'bg-slate-50 border-slate-200 text-slate-700', pill: 'bg-slate-100 text-slate-700' };
+}
+
+function pdocBumpVersion(ver) {
+  const v = String(ver || 'v1.0').trim();
+  const m = v.match(/^(v?)(\d+)\.(\d+)$/i);
+  if (m) return `${m[1] || 'v'}${m[2]}.${parseInt(m[3], 10) + 1}`;
+  const m2 = v.match(/^(v?)(\d+)$/i);
+  if (m2) return `${m2[1] || 'v'}${m2[2]}.1`;
+  return v ? v + '.1' : 'v1.1';
+}
+
+function getCurrentAdminDisplayName() {
+  const u = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
+  if (!u) return '採購管理員';
+  const email = (u.email || '').trim().toLowerCase();
+  const wlMatch = (S.whitelist || []).find(w => (w.email || '').trim().toLowerCase() === email);
+  if (wlMatch && wlMatch.name) return wlMatch.name;
+  const admMatch = (S.admins || []).find(a => (a.email || '').trim().toLowerCase() === email);
+  if (admMatch && admMatch.name) return admMatch.name;
+  return u.displayName || u.email || '採購管理員';
+}
+
+function updateSidebarPublicDocBadge() {
+  const el = document.getElementById('sb-pdoc-count');
+  if (!el) return;
+  const activeCount = (S.publicDocs || []).filter(d => d && d.isActive !== false).length;
+  el.textContent = `${activeCount} 份`;
+}
+
+async function openPublicDocsModal() {
+  const modal = document.getElementById('public-docs-modal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  resetPublicDocForm();
+  const listEl = document.getElementById('pdoc-admin-list');
+  if (listEl) {
+    listEl.innerHTML = '<div class="text-center py-10 text-slate-400 text-xs flex items-center justify-center gap-2"><span class="spn text-teal-600"></span><span>載入公版文件庫與下載統計中...</span></div>';
+  }
+  try {
+    const [pd, stats] = await Promise.all([DS.getPublicDocs(), DS.getPublicDocStats()]);
+    S.publicDocs = pd.list || [];
+    S.publicDocCategories = (pd.categories && pd.categories.length) ? pd.categories : [...DEFAULT_PDOC_CATS];
+    _pdocStats = stats || { counts: {}, lastDownloadedAt: {} };
+    updateSidebarPublicDocBadge();
+    renderPublicDocCategorySelect();
+    renderAdminPublicDocsStats();
+    renderAdminPublicDocsList();
+  } catch (e) {
+    console.error(e);
+    toast('載入公版文件庫失敗：' + e.message, 'er');
+  }
+}
+
+function closePublicDocsModal() {
+  const modal = document.getElementById('public-docs-modal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function renderPublicDocCategorySelect(selectedVal) {
+  const sel = document.getElementById('pdoc-category');
+  const cust = document.getElementById('pdoc-custom-category');
+  if (!sel) return;
+  const cats = (S.publicDocCategories && S.publicDocCategories.length) ? S.publicDocCategories : [...DEFAULT_PDOC_CATS];
+  sel.innerHTML = cats.map(c => `<option value="${pdocEsc(c)}">${pdocEsc(c)}</option>`).join('') +
+    '<option value="__custom__">＋ 自訂新分類...</option>';
+  if (selectedVal && cats.includes(selectedVal)) {
+    sel.value = selectedVal;
+  } else if (selectedVal && !cats.includes(selectedVal)) {
+    cats.push(selectedVal);
+    S.publicDocCategories = cats;
+    sel.innerHTML = cats.map(c => `<option value="${pdocEsc(c)}">${pdocEsc(c)}</option>`).join('') +
+      '<option value="__custom__">＋ 自訂新分類...</option>';
+    sel.value = selectedVal;
+  }
+  if (cust) {
+    cust.classList.add('hidden');
+    cust.value = '';
+  }
+}
+
+function onPublicDocCategoryChange(val) {
+  const cust = document.getElementById('pdoc-custom-category');
+  if (!cust) return;
+  if (val === '__custom__') {
+    cust.classList.remove('hidden');
+    cust.focus();
+  } else {
+    cust.classList.add('hidden');
+    cust.value = '';
+  }
+}
+
+function handlePublicDocDrop(ev) {
+  ev.preventDefault();
+  const dz = document.getElementById('pdoc-dropzone');
+  if (dz) dz.classList.remove('border-teal-500', 'bg-teal-50/70');
+  const file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+  if (file) handlePublicDocFileSelect(file);
+}
+
+function handlePublicDocFileSelect(file) {
+  if (!file) return;
+  if (file.size >= 20 * 1024 * 1024) {
+    toast('單檔大小不可超過 20MB，請壓縮後再上傳', 'er');
+    return;
+  }
+  _pdocPendingFile = file;
+  const meta = pdocGetExtMeta(file.name);
+  const prev = document.getElementById('pdoc-file-preview');
+  if (prev) {
+    prev.innerHTML = `
+      <span class="text-lg">${meta.icon}</span>
+      <span class="font-bold text-slate-800">${pdocEsc(file.name)}</span>
+      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${meta.pill}">${meta.ext}</span>
+      <span class="text-slate-400">(${pdocFormatSize(file.size)})</span>
+      <span class="text-teal-700 font-semibold underline ml-1">更換檔案</span>
+    `;
+  }
+  const titleInp = document.getElementById('pdoc-title');
+  if (titleInp && !titleInp.value.trim()) {
+    titleInp.value = file.name.replace(/\.[^.]+$/, '');
+  }
+}
+
+function resetPublicDocForm() {
+  _pdocPendingFile = null;
+  const editIdEl = document.getElementById('pdoc-edit-id');
+  if (editIdEl) editIdEl.value = '';
+  const heading = document.getElementById('pdoc-form-heading');
+  if (heading) heading.innerHTML = '<span class="w-2 h-2 rounded-full bg-teal-500"></span><span>新增公版文件</span>';
+  const cancelBtn = document.getElementById('pdoc-btn-cancel-edit');
+  if (cancelBtn) cancelBtn.classList.add('hidden');
+  const submitBtn = document.getElementById('pdoc-btn-submit');
+  if (submitBtn) submitBtn.innerHTML = '<span>⬆️ 上傳並上架</span>';
+  const fileInp = document.getElementById('pdoc-file-input');
+  if (fileInp) fileInp.value = '';
+  const prev = document.getElementById('pdoc-file-preview');
+  if (prev) {
+    prev.innerHTML = '<span class="text-xl">☁️</span><span><strong class="text-teal-700">點擊選擇檔案</strong> 或將 Excel / Word / PDF / 圖片直接拖曳至此（單檔上限 20MB）</span>';
+  }
+  const titleEl = document.getElementById('pdoc-title');
+  if (titleEl) titleEl.value = '';
+  const verEl = document.getElementById('pdoc-version');
+  if (verEl) verEl.value = 'v1.0';
+  const descEl = document.getElementById('pdoc-desc');
+  if (descEl) descEl.value = '';
+  const pinEl = document.getElementById('pdoc-pinned');
+  if (pinEl) pinEl.checked = false;
+  renderPublicDocCategorySelect();
+}
+
+function editPublicDocItem(docId) {
+  const doc = (S.publicDocs || []).find(d => d.id === docId);
+  if (!doc) return;
+  _pdocPendingFile = null;
+  document.getElementById('pdoc-edit-id').value = doc.id;
+  document.getElementById('pdoc-form-heading').innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>編輯公版資訊：${pdocEsc(doc.title)}</span>`;
+  document.getElementById('pdoc-btn-cancel-edit').classList.remove('hidden');
+  document.getElementById('pdoc-btn-submit').innerHTML = '<span>💾 儲存變更</span>';
+  document.getElementById('pdoc-title').value = doc.title || '';
+  document.getElementById('pdoc-version').value = doc.version || 'v1.0';
+  document.getElementById('pdoc-desc').value = doc.description || '';
+  document.getElementById('pdoc-pinned').checked = !!doc.isPinned;
+  renderPublicDocCategorySelect(doc.category);
+  const meta = pdocGetExtMeta(doc.fileName);
+  document.getElementById('pdoc-file-preview').innerHTML = `
+    <span class="text-lg">${meta.icon}</span>
+    <span class="text-slate-600">目前檔案：<strong class="text-slate-800">${pdocEsc(doc.fileName || '')}</strong> (${pdocFormatSize(doc.fileSize)})</span>
+    <span class="text-teal-700 font-semibold underline ml-1">點此選擇新檔覆蓋（選填）</span>
+  `;
+  const modalBody = document.querySelector('#public-docs-modal .overflow-y-auto');
+  if (modalBody) modalBody.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function submitPublicDocForm() {
+  const editId = document.getElementById('pdoc-edit-id').value.trim();
+  const title = document.getElementById('pdoc-title').value.trim();
+  const catSel = document.getElementById('pdoc-category').value;
+  const custCat = document.getElementById('pdoc-custom-category').value.trim();
+  const category = catSel === '__custom__' ? custCat : catSel;
+  const version = document.getElementById('pdoc-version').value.trim() || 'v1.0';
+  const description = document.getElementById('pdoc-desc').value.trim();
+  const isPinned = !!document.getElementById('pdoc-pinned').checked;
+
+  if (!title) return toast('請輸入文件顯示名稱', 'er');
+  if (!category) return toast('請選擇或輸入文件分類', 'er');
+  if (!editId && !_pdocPendingFile) return toast('請先選擇或拖曳要上傳的公版檔案', 'er');
+
+  const btn = document.getElementById('pdoc-btn-submit');
+  const origHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spn text-white"></span><span>處理上傳中...</span>';
+
+  try {
+    let cats = (S.publicDocCategories && S.publicDocCategories.length) ? [...S.publicDocCategories] : [...DEFAULT_PDOC_CATS];
+    if (!cats.includes(category)) cats.push(category);
+
+    let uploaded = null;
+    if (_pdocPendingFile) {
+      uploaded = await DS.uploadAttachment('public-templates', _pdocPendingFile);
+    }
+
+    const nowIso = new Date().toISOString();
+    const actor = getCurrentAdminDisplayName();
+    const list = Array.isArray(S.publicDocs) ? [...S.publicDocs] : [];
+
+    if (editId) {
+      const idx = list.findIndex(d => d.id === editId);
+      if (idx === -1) throw new Error('找不到要編輯的公版文件');
+      const prev = list[idx];
+      list[idx] = {
+        ...prev,
+        title,
+        category,
+        version,
+        description,
+        isPinned,
+        fileName: uploaded ? uploaded.fileName : prev.fileName,
+        fileUrl: uploaded ? uploaded.url : prev.fileUrl,
+        fileExt: uploaded ? (uploaded.fileName.split('.').pop() || '').toLowerCase() : prev.fileExt,
+        fileSize: uploaded ? _pdocPendingFile.size : prev.fileSize,
+        updatedAt: nowIso,
+        updatedBy: actor
+      };
+    } else {
+      const newDoc = {
+        id: 'pdoc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title,
+        category,
+        version,
+        description,
+        fileName: uploaded.fileName,
+        fileUrl: uploaded.url,
+        fileExt: (uploaded.fileName.split('.').pop() || '').toLowerCase(),
+        fileSize: _pdocPendingFile.size,
+        isPinned,
+        isActive: true,
+        order: list.length,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        updatedBy: actor
+      };
+      list.unshift(newDoc);
+      list.forEach((d, i) => { d.order = i; });
+    }
+
+    await DS.savePublicDocs({ categories: cats, list });
+    S.publicDocCategories = cats;
+    S.publicDocs = list;
+    updateSidebarPublicDocBadge();
+    renderAdminPublicDocsStats();
+    renderAdminPublicDocsList();
+    resetPublicDocForm();
+    toast(editId ? '公版文件資訊已更新並同步前台！' : '公版文件已上傳並於前台正式上架！', 'ok');
+  } catch (e) {
+    console.error(e);
+    toast('儲存失敗：' + e.message, 'er');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = origHtml;
+  }
+}
+
+function triggerPublicDocReplace(docId) {
+  _pdocReplaceTargetId = docId;
+  const inp = document.getElementById('pdoc-replace-input');
+  if (inp) {
+    inp.value = '';
+    inp.click();
+  }
+}
+
+async function handlePublicDocReplaceFile(file) {
+  if (!file || !_pdocReplaceTargetId) return;
+  if (file.size >= 20 * 1024 * 1024) {
+    toast('單檔大小不可超過 20MB', 'er');
+    return;
+  }
+  const idx = (S.publicDocs || []).findIndex(d => d.id === _pdocReplaceTargetId);
+  if (idx === -1) return;
+  const prev = S.publicDocs[idx];
+  const nextVer = pdocBumpVersion(prev.version);
+  toast(`正在上傳新版檔案並升級至 ${nextVer}...`, 'in');
+  try {
+    const uploaded = await DS.uploadAttachment('public-templates', file);
+    const list = [...S.publicDocs];
+    list[idx] = {
+      ...prev,
+      version: nextVer,
+      fileName: uploaded.fileName,
+      fileUrl: uploaded.url,
+      fileExt: (uploaded.fileName.split('.').pop() || '').toLowerCase(),
+      fileSize: file.size,
+      updatedAt: new Date().toISOString(),
+      updatedBy: getCurrentAdminDisplayName()
+    };
+    await DS.savePublicDocs({ categories: S.publicDocCategories || DEFAULT_PDOC_CATS, list });
+    S.publicDocs = list;
+    renderAdminPublicDocsStats();
+    renderAdminPublicDocsList();
+    toast(`已一鍵換版成功：「${prev.title}」升級為 ${nextVer}！`, 'ok');
+  } catch (e) {
+    console.error(e);
+    toast('換版上傳失敗：' + e.message, 'er');
+  } finally {
+    _pdocReplaceTargetId = null;
+  }
+}
+
+async function togglePublicDocFlag(docId, field) {
+  const idx = (S.publicDocs || []).findIndex(d => d.id === docId);
+  if (idx === -1) return;
+  const list = [...S.publicDocs];
+  const cur = list[idx];
+  const nextVal = field === 'isActive' ? (cur.isActive === false) : !cur[field];
+  list[idx] = {
+    ...cur,
+    [field]: nextVal,
+    updatedAt: new Date().toISOString(),
+    updatedBy: getCurrentAdminDisplayName()
+  };
+  try {
+    await DS.savePublicDocs({ categories: S.publicDocCategories || DEFAULT_PDOC_CATS, list });
+    S.publicDocs = list;
+    updateSidebarPublicDocBadge();
+    renderAdminPublicDocsStats();
+    renderAdminPublicDocsList();
+    if (field === 'isActive') {
+      toast(nextVal ? `已重新上架「${cur.title}」` : `已暫時下架「${cur.title}」（保留紀錄隨時可恢復）`, 'ok');
+    } else if (field === 'isPinned') {
+      toast(nextVal ? `已置頂常用「${cur.title}」` : `已取消置頂「${cur.title}」`, 'in');
+    }
+  } catch (e) {
+    toast('更新狀態失敗：' + e.message, 'er');
+  }
+}
+
+async function movePublicDocOrder(docId, delta) {
+  const list = [...(S.publicDocs || [])];
+  const idx = list.findIndex(d => d.id === docId);
+  const targetIdx = idx + delta;
+  if (idx === -1 || targetIdx < 0 || targetIdx >= list.length) return;
+  const tmp = list[idx];
+  list[idx] = list[targetIdx];
+  list[targetIdx] = tmp;
+  list.forEach((d, i) => { d.order = i; });
+  try {
+    await DS.savePublicDocs({ categories: S.publicDocCategories || DEFAULT_PDOC_CATS, list });
+    S.publicDocs = list;
+    renderAdminPublicDocsList();
+  } catch (e) {
+    toast('調整排序失敗：' + e.message, 'er');
+  }
+}
+
+function setAdminPublicDocFilter(cat) {
+  _pdocFilterCat = cat;
+  renderAdminPublicDocsList();
+}
+
+function renderAdminPublicDocsStats() {
+  const list = S.publicDocs || [];
+  const counts = (_pdocStats && _pdocStats.counts) || {};
+  const activeCount = list.filter(d => d.isActive !== false).length;
+  let totalDl = 0;
+  let topDoc = null;
+  let topCnt = 0;
+  list.forEach(d => {
+    const c = Number(counts[d.id] || 0);
+    totalDl += c;
+    if (c > topCnt) {
+      topCnt = c;
+      topDoc = d;
+    }
+  });
+  const actEl = document.getElementById('pdoc-stat-active');
+  if (actEl) actEl.innerHTML = `${activeCount} <span class="text-xs font-medium text-slate-400">份（共 ${list.length} 份）</span>`;
+  const dlEl = document.getElementById('pdoc-stat-downloads');
+  if (dlEl) dlEl.innerHTML = `${totalDl} <span class="text-xs font-medium text-slate-400">次</span>`;
+  const topEl = document.getElementById('pdoc-stat-top');
+  if (topEl) topEl.textContent = topDoc ? `${topDoc.title}（${topCnt} 次）` : '尚無下載紀錄';
+}
+
+function renderAdminPublicDocsList() {
+  const list = S.publicDocs || [];
+  const counts = (_pdocStats && _pdocStats.counts) || {};
+  const lastDlMap = (_pdocStats && _pdocStats.lastDownloadedAt) || {};
+  const catsWrap = document.getElementById('pdoc-admin-cats');
+  const allCats = ['ALL', ...((S.publicDocCategories && S.publicDocCategories.length) ? S.publicDocCategories : DEFAULT_PDOC_CATS)];
+
+  if (catsWrap) {
+    catsWrap.innerHTML = allCats.map(c => {
+      const active = _pdocFilterCat === c;
+      const cnt = c === 'ALL' ? list.length : list.filter(d => d.category === c).length;
+      const lbl = c === 'ALL' ? `全部 (${cnt})` : `${c} (${cnt})`;
+      return `<button type="button" onclick="setAdminPublicDocFilter('${pdocEsc(c)}')" class="px-2.5 py-1 rounded-full text-xs font-semibold transition-all border ${active ? 'bg-teal-600 text-white border-teal-600 shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:border-teal-300 hover:text-teal-700'}">${pdocEsc(lbl)}</button>`;
+    }).join('');
+  }
+
+  const kw = (document.getElementById('pdoc-admin-search')?.value || '').trim().toLowerCase();
+  const showInactive = document.getElementById('pdoc-show-inactive')?.checked !== false;
+
+  const filtered = list.filter(d => {
+    if (!showInactive && d.isActive === false) return false;
+    if (_pdocFilterCat !== 'ALL' && d.category !== _pdocFilterCat) return false;
+    if (kw) {
+      const hay = `${d.title || ''} ${d.description || ''} ${d.fileName || ''} ${d.category || ''} ${d.version || ''}`.toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+
+  const container = document.getElementById('pdoc-admin-list');
+  if (!container) return;
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="bg-white rounded-2xl border border-dashed border-slate-200 py-10 text-center text-slate-400">
+        <div class="text-3xl mb-2">📂</div>
+        <p class="text-sm font-semibold text-slate-500">${list.length === 0 ? '尚未上架任何公版文件' : '沒有符合篩選條件的公版文件'}</p>
+        <p class="text-xs mt-1">${list.length === 0 ? '可直接在上方拖曳 Excel、Word 或 PDF 檔案建立第一份採購公版！' : '請嘗試切換分類或清空搜尋關鍵字'}</p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = filtered.map(d => {
+    const meta = pdocGetExtMeta(d.fileName);
+    const dlCount = Number(counts[d.id] || 0);
+    const lastDl = lastDlMap[d.id] ? ` · 最近下載 ${pdocFormatDate(lastDlMap[d.id])}` : '';
+    const isActive = d.isActive !== false;
+    return `
+      <div class="bg-white rounded-xl border ${isActive ? 'border-slate-200/90 hover:border-teal-300' : 'border-slate-200 bg-slate-50/70 opacity-75'} p-3.5 shadow-2xs transition-all flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3 min-w-0 flex-1">
+          <div class="w-11 h-11 rounded-xl border ${meta.bg} flex flex-col items-center justify-center shrink-0">
+            <span class="text-lg leading-none">${meta.icon}</span>
+            <span class="text-[9px] font-extrabold mt-0.5 tracking-tight">${meta.ext}</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-sm font-bold text-slate-800 break-all">${pdocEsc(d.title)}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">${pdocEsc(d.version || 'v1.0')}</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200/80">${pdocEsc(d.category || '其他公版')}</span>
+              ${d.isPinned ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">📌 常用置頂</span>' : ''}
+              ${isActive ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">● 上架中</span>' : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600">已下架</span>'}
+            </div>
+            ${d.description ? `<p class="text-xs text-slate-600 mt-1 leading-relaxed">${pdocEsc(d.description)}</p>` : ''}
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-slate-400 mt-1.5">
+              <span class="truncate max-w-[220px]" title="${pdocEsc(d.fileName)}">📎 ${pdocEsc(d.fileName || '')}</span>
+              ${d.fileSize ? `<span>· ${pdocFormatSize(d.fileSize)}</span>` : ''}
+              <span>· 更新 ${pdocFormatDate(d.updatedAt)}（${pdocEsc(d.updatedBy || '管理員')}）</span>
+              <span class="inline-flex items-center gap-1 font-bold text-blue-700 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-full">⬇️ 累計 ${dlCount} 次${lastDl}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 shrink-0 md:justify-end">
+          <button type="button" onclick="triggerPublicDocReplace('${pdocEsc(d.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition-colors" title="直接上傳新檔案覆蓋，自動升級版本號">🔄 更新檔案</button>
+          <button type="button" onclick="editPublicDocItem('${pdocEsc(d.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 transition-colors" title="編輯標題、分類與說明">✏️ 編輯</button>
+          <a href="${pdocEsc(d.fileUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors" title="下載或預覽目前檔案">⬇️ 開啟</a>
+          <button type="button" onclick="togglePublicDocFlag('${pdocEsc(d.id)}','isPinned')" class="px-2 py-1.5 rounded-lg text-xs font-semibold ${d.isPinned ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-white text-slate-500 border-slate-200 hover:bg-amber-50'} border transition-colors" title="切換置頂常用">📌</button>
+          <button type="button" onclick="movePublicDocOrder('${pdocEsc(d.id)}',-1)" class="px-2 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-500 hover:bg-slate-100 border border-slate-200 transition-colors" title="上移">↑</button>
+          <button type="button" onclick="movePublicDocOrder('${pdocEsc(d.id)}',1)" class="px-2 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-500 hover:bg-slate-100 border border-slate-200 transition-colors" title="下移">↓</button>
+          <button type="button" onclick="togglePublicDocFlag('${pdocEsc(d.id)}','isActive')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${isActive ? 'text-rose-600 bg-white hover:bg-rose-50 border-rose-200' : 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border-emerald-200'}" title="${isActive ? '暫時下架（前台隱藏，保留檔案與下載次數）' : '重新上架於前台顯示'}">${isActive ? '下架' : '重新上架'}</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
 
 

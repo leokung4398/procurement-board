@@ -571,6 +571,7 @@
       #floating-reader-tools,
       #img-lightbox-modal,
       #table-fullscreen-modal,
+      #public-docs-drawer,
       #archive-sidebar,
       #search-highlight-bar,
       #section-toc-bar,
@@ -656,6 +657,55 @@
       </div>
     </div>
     <div id="table-fullscreen-body" class="fs-sz-md flex-1 overflow-auto p-3 sm:p-5 bg-white custom-scroll"></div>
+  </div>
+
+  <!-- 採購公版文件庫：右側毛玻璃滑出抽屜 (Slide-Over Drawer · 方案 A) -->
+  <div id="public-docs-drawer" data-no-highlight="true" data-print-hide="true" class="hidden fixed inset-0 z-[190]" aria-modal="true" role="dialog" aria-labelledby="pdoc-drawer-title">
+    <!-- 背景毛玻璃遮罩 -->
+    <div id="public-docs-backdrop" onclick="closePublicDocsDrawer()" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm opacity-0 transition-opacity duration-200"></div>
+    <!-- 右側滑出主面板 -->
+    <div id="public-docs-panel" class="fixed top-0 right-0 h-full w-full max-w-xl bg-white shadow-2xl border-l border-slate-200/90 flex flex-col transform translate-x-full transition-transform duration-300 ease-out">
+      <!-- 抽屜標題列 -->
+      <div class="px-5 py-4 border-b border-slate-200/90 bg-gradient-to-r from-teal-50/90 via-white to-emerald-50/70 flex items-center justify-between gap-3 flex-shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center text-lg shadow-sm flex-shrink-0">📁</div>
+          <div class="min-w-0">
+            <h3 id="pdoc-drawer-title" class="text-base sm:text-lg font-extrabold text-slate-800 tracking-tight flex items-center gap-2">
+              <span>採購公版文件庫</span>
+              <span id="pdoc-drawer-total" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-200">0 份</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5 truncate">常駐標準表單與作業規範，隨時下載最新版本</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <button type="button" onclick="loadPublicDocs(true)" class="p-2 rounded-xl text-slate-500 hover:text-teal-700 hover:bg-teal-50 transition-colors cursor-pointer" title="重新整理最新公版清單">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </button>
+          <button type="button" onclick="closePublicDocsDrawer()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer" title="關閉 (Esc)">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 搜尋與分類快篩列 -->
+      <div class="px-5 py-3.5 bg-slate-50/80 border-b border-slate-200/80 space-y-3 flex-shrink-0">
+        <div class="relative">
+          <input type="text" id="pdoc-front-search" oninput="renderFrontPublicDocs()" class="w-full text-sm py-2 pl-9 pr-8 bg-white border border-slate-200 rounded-xl shadow-2xs focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-teal-400 transition-all" placeholder="搜尋表單名稱、關鍵字或用途說明...">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <button type="button" id="pdoc-front-clear" onclick="document.getElementById('pdoc-front-search').value='';renderFrontPublicDocs()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center text-[11px] font-bold cursor-pointer">✕</button>
+        </div>
+        <div id="pdoc-front-cats" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+
+      <!-- 文件卡片清單主區 -->
+      <div id="pdoc-front-list" class="flex-1 overflow-y-auto p-5 space-y-3 bg-slate-50/40 custom-scroll"></div>
+
+      <!-- 底部資安與提示條 -->
+      <div class="px-5 py-2.5 border-t border-slate-200/80 bg-white text-[11px] text-slate-400 flex items-center justify-between flex-shrink-0">
+        <span>🔒 僅限公司內部授權帳號下載使用</span>
+        <span>按 Esc 或點擊左側即可返回週報</span>
+      </div>
+    </div>
   </div>
 
   <!-- 右下角懸浮閱讀輔助工具組（字體縮放 / 快速前往打卡 / 回到頂部） -->
@@ -763,6 +813,13 @@
         <button id="kpi-btn" onclick="showKPI()" class="hidden px-3 py-2 rounded text-sm font-semibold border border-indigo-200 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition-colors shadow-xs items-center gap-1.5" title="查看週報閱讀點閱績效統計">
           <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
           <span>績效統計</span>
+        </button>
+        <!-- 公版文件庫入口按鈕 (方案 A：頂部精緻松石綠微漸層 ＋ 滑出抽屜) -->
+        <button type="button" id="public-docs-nav-btn" onclick="openPublicDocsDrawer()" class="hidden px-3 py-2 rounded text-sm font-semibold border border-teal-300/90 text-teal-800 bg-gradient-to-r from-teal-50 via-emerald-50 to-cyan-50/80 hover:from-teal-100 hover:to-emerald-100 hover:border-teal-400 hover:text-teal-900 transition-all duration-200 shadow-xs hover:shadow-sm items-center gap-1.5 group active:scale-95 cursor-pointer" title="開啟採購公版文件庫，下載最新表單與作業規範">
+          <span class="inline-block transform group-hover:scale-110 transition-transform duration-200 text-sm">📁</span>
+          <span class="tracking-wide">公版文件庫</span>
+          <span id="public-docs-count-badge" class="text-[11px] font-bold bg-white/90 text-teal-700 border border-teal-200 px-1.5 py-0.5 rounded-full leading-tight">0</span>
+          <span id="public-docs-new-dot" class="hidden text-[9px] font-extrabold bg-rose-500 text-white px-1.5 py-0.5 rounded-full leading-tight animate-pulse">NEW</span>
         </button>
         <!-- 需求調查問卷入口按鈕 (精緻琥珀微漸層與浮雕質感) -->
         <a href="survey.html" target="_blank" rel="noopener noreferrer" id="survey-nav-btn" class="px-3 py-2 rounded text-sm font-semibold border border-amber-300/80 text-amber-800 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-100/60 hover:from-amber-100 hover:to-orange-100 hover:border-amber-400 hover:text-amber-900 transition-all duration-200 shadow-xs hover:shadow-sm flex items-center gap-1.5 group active:scale-95" title="填寫採購電子週報使用需求調查問卷">
@@ -1586,6 +1643,7 @@ async function showKPI(monthOffset = 0) {
         baseBulletins.forEach(b => {
           if (b.publishDate) mSet.add(b.publishDate.slice(0, 7));
         });
+        loadPublicDocs(false);
         const mArr = Array.from(mSet).sort().reverse();
         const smEl = document.getElementById('search-month');
         if (smEl) {
@@ -1655,6 +1713,7 @@ async function showKPI(monthOffset = 0) {
         state.admins = adminList;
 
         const bulletins = await DS.getAllBulletins();
+        loadPublicDocs(false);
         state.data = {
           bulletins: bulletins,
           meta: bulletins[0]?.meta || {
@@ -4227,6 +4286,11 @@ const editableAttr = state.isEditMode ? 'contenteditable="true"' : '';
 
     window.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape') {
+        const pd = document.getElementById('public-docs-drawer');
+        if (pd && !pd.classList.contains('hidden')) {
+          closePublicDocsDrawer();
+          return;
+        }
         const tf = document.getElementById('table-fullscreen-modal');
         if (tf && !tf.classList.contains('hidden')) {
           closeTableFullscreen();
@@ -4238,6 +4302,324 @@ const editableAttr = state.isEditMode ? 'contenteditable="true"' : '';
         }
       }
     });
+
+    // ==========================================
+    // 採購公版文件庫（方案 A：頂部入口 ＋ 右側滑出抽屜 ＋ 原子累計下載次數）
+    // ==========================================
+    const frontPublicDocsState = {
+      categories: ['請購表單', '供應商報價', '作業規範 SOP', '其他公版'],
+      list: [],
+      counts: {},
+      activeCat: 'ALL',
+      loaded: false
+    };
+
+    function frontPdocEsc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function frontPdocSize(bytes) {
+      const b = Number(bytes || 0);
+      if (!b) return '';
+      if (b < 1024) return b + ' B';
+      if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+      return (b / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function frontPdocDate(iso) {
+      if (!iso) return '';
+      try {
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+        return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+      } catch (e) {
+        return String(iso).slice(0, 10);
+      }
+    }
+
+    function frontPdocIsRecent(iso) {
+      if (!iso) return false;
+      const t = new Date(iso).getTime();
+      if (isNaN(t)) return false;
+      return (Date.now() - t) <= 7 * 24 * 60 * 60 * 1000;
+    }
+
+    function frontPdocExtMeta(fileName) {
+      const ext = (String(fileName || '').split('.').pop() || '').toLowerCase();
+      if (['xls', 'xlsx', 'csv'].includes(ext)) {
+        return { ext: 'EXCEL', icon: '📊', box: 'bg-emerald-50 border-emerald-200 text-emerald-700', preview: false, isImage: false };
+      }
+      if (['doc', 'docx'].includes(ext)) {
+        return { ext: 'WORD', icon: '📘', box: 'bg-blue-50 border-blue-200 text-blue-700', preview: false, isImage: false };
+      }
+      if (ext === 'pdf') {
+        return { ext: 'PDF', icon: '📕', box: 'bg-rose-50 border-rose-200 text-rose-700', preview: true, isImage: false };
+      }
+      if (['ppt', 'pptx'].includes(ext)) {
+        return { ext: 'PPT', icon: '📙', box: 'bg-amber-50 border-amber-200 text-amber-700', preview: false, isImage: false };
+      }
+      if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) {
+        return { ext: '圖片', icon: '🖼️', box: 'bg-violet-50 border-violet-200 text-violet-700', preview: true, isImage: true };
+      }
+      return { ext: (ext || 'FILE').toUpperCase().slice(0, 6), icon: '📄', box: 'bg-slate-50 border-slate-200 text-slate-700', preview: false, isImage: false };
+    }
+
+    function updatePublicDocsNavBadge() {
+      const btn = document.getElementById('public-docs-nav-btn');
+      const badge = document.getElementById('public-docs-count-badge');
+      const newDot = document.getElementById('public-docs-new-dot');
+      const drawerTotal = document.getElementById('pdoc-drawer-total');
+      const activeList = frontPublicDocsState.list.filter(d => d && d.isActive !== false);
+      if (btn) {
+        btn.classList.remove('hidden');
+        btn.classList.add('flex');
+      }
+      if (badge) badge.textContent = String(activeList.length);
+      if (drawerTotal) drawerTotal.textContent = `${activeList.length} 份`;
+      if (newDot) {
+        const hasNew = activeList.some(d => frontPdocIsRecent(d.updatedAt || d.createdAt));
+        newDot.classList.toggle('hidden', !hasNew);
+      }
+    }
+
+    async function loadPublicDocs(showFeedback = false) {
+      if (!DS || !DS.isConfigured() || typeof db === 'undefined' || !db) return;
+      try {
+        const [docSnap, statSnap] = await Promise.all([
+          db.collection('systemConfig').doc('publicDocs').get(),
+          db.collection('systemConfig').doc('publicDocStats').get()
+        ]);
+        if (docSnap.exists) {
+          const data = docSnap.data() || {};
+          frontPublicDocsState.categories = (Array.isArray(data.categories) && data.categories.length)
+            ? data.categories
+            : ['請購表單', '供應商報價', '作業規範 SOP', '其他公版'];
+          frontPublicDocsState.list = Array.isArray(data.list) ? data.list : [];
+        } else {
+          frontPublicDocsState.list = [];
+        }
+        frontPublicDocsState.counts = (statSnap.exists && statSnap.data() && statSnap.data().counts)
+          ? statSnap.data().counts
+          : {};
+        frontPublicDocsState.loaded = true;
+        updatePublicDocsNavBadge();
+        const drawer = document.getElementById('public-docs-drawer');
+        if (drawer && !drawer.classList.contains('hidden')) {
+          renderFrontPublicDocs();
+        }
+        if (showFeedback && typeof toast === 'function') {
+          toast('已更新最新公版文件清單 ✓', 'ok', 2000);
+        }
+      } catch (e) {
+        console.warn('loadPublicDocs warning:', e);
+      }
+    }
+
+    async function openPublicDocsDrawer() {
+      const drawer = document.getElementById('public-docs-drawer');
+      const backdrop = document.getElementById('public-docs-backdrop');
+      const panel = document.getElementById('public-docs-panel');
+      if (!drawer || !backdrop || !panel) return;
+
+      drawer.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('translate-x-full');
+      });
+
+      if (!frontPublicDocsState.loaded) {
+        const listEl = document.getElementById('pdoc-front-list');
+        if (listEl) {
+          listEl.innerHTML = '<div class="py-16 text-center text-slate-400 text-sm">載入公版文件庫中...</div>';
+        }
+        await loadPublicDocs(false);
+      } else {
+        renderFrontPublicDocs();
+        loadPublicDocs(false);
+      }
+    }
+
+    function closePublicDocsDrawer() {
+      const drawer = document.getElementById('public-docs-drawer');
+      const backdrop = document.getElementById('public-docs-backdrop');
+      const panel = document.getElementById('public-docs-panel');
+      if (!drawer || !backdrop || !panel) return;
+
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('translate-x-full');
+      setTimeout(() => {
+        drawer.classList.add('hidden');
+        document.body.style.overflow = '';
+      }, 260);
+    }
+
+    function setFrontPublicDocCat(cat) {
+      frontPublicDocsState.activeCat = cat;
+      renderFrontPublicDocs();
+    }
+
+    function renderFrontPublicDocs() {
+      const activeList = (frontPublicDocsState.list || [])
+        .filter(d => d && d.isActive !== false)
+        .slice()
+        .sort((a, b) => {
+          if (!!a.isPinned !== !!b.isPinned) return a.isPinned ? -1 : 1;
+          return (Number(a.order) || 0) - (Number(b.order) || 0);
+        });
+
+      const searchInp = document.getElementById('pdoc-front-search');
+      const clearBtn = document.getElementById('pdoc-front-clear');
+      const kw = (searchInp ? searchInp.value : '').trim().toLowerCase();
+      if (clearBtn) clearBtn.classList.toggle('hidden', !kw);
+
+      // 動態呈現分類膠囊
+      const catsWrap = document.getElementById('pdoc-front-cats');
+      const catList = ['ALL', ...frontPublicDocsState.categories];
+      if (catsWrap) {
+        catsWrap.innerHTML = catList.map(c => {
+          const cnt = c === 'ALL' ? activeList.length : activeList.filter(d => d.category === c).length;
+          if (c !== 'ALL' && cnt === 0) return '';
+          const isAct = frontPublicDocsState.activeCat === c;
+          const lbl = c === 'ALL' ? `全部 (${cnt})` : `${c} (${cnt})`;
+          return `<button type="button" onclick="setFrontPublicDocCat('${frontPdocEsc(c)}')" class="px-3 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer ${isAct ? 'bg-teal-600 text-white border-teal-600 shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:border-teal-300 hover:text-teal-700'}">${frontPdocEsc(lbl)}</button>`;
+        }).join('');
+      }
+
+      const filtered = activeList.filter(d => {
+        if (frontPublicDocsState.activeCat !== 'ALL' && d.category !== frontPublicDocsState.activeCat) return false;
+        if (kw) {
+          const hay = `${d.title || ''} ${d.description || ''} ${d.fileName || ''} ${d.category || ''} ${d.version || ''}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      const listEl = document.getElementById('pdoc-front-list');
+      if (!listEl) return;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-200 py-14 px-6 text-center text-slate-400">
+            <div class="text-4xl mb-3">📂</div>
+            <p class="text-sm font-bold text-slate-600">${activeList.length === 0 ? '目前尚未上架公版文件' : '找不到符合條件的公版文件'}</p>
+            <p class="text-xs text-slate-400 mt-1.5">${activeList.length === 0 ? '採購組日後上架的常用表單與規範將集中顯示於此處' : '請嘗試更換分類或清除搜尋關鍵字'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(d => {
+        const meta = frontPdocExtMeta(d.fileName);
+        const isRecent = frontPdocIsRecent(d.updatedAt || d.createdAt);
+        const dlCount = Number(frontPublicDocsState.counts[d.id] || 0);
+        return `
+          <div class="group bg-white rounded-2xl border border-slate-200/90 hover:border-teal-300 hover:shadow-md hover:shadow-teal-500/5 p-4 transition-all duration-200">
+            <div class="flex items-start gap-3.5">
+              <!-- 副檔名識別圖標 -->
+              <div class="w-12 h-12 rounded-xl border ${meta.box} flex flex-col items-center justify-center flex-shrink-0 shadow-2xs">
+                <span class="text-xl leading-none">${meta.icon}</span>
+                <span class="text-[9px] font-extrabold mt-0.5 tracking-tight">${meta.ext}</span>
+              </div>
+
+              <!-- 標題、標籤、說明與後設資訊 -->
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <h4 class="text-sm sm:text-[15px] font-extrabold text-slate-800 group-hover:text-teal-800 transition-colors break-words">${frontPdocEsc(d.title)}</h4>
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">${frontPdocEsc(d.version || 'v1.0')}</span>
+                  ${d.isPinned ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">📌 常用</span>' : ''}
+                  ${isRecent ? '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-rose-500 text-white">NEW</span>' : ''}
+                </div>
+                ${d.description ? `<p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${frontPdocEsc(d.description)}</p>` : ''}
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400 mt-2">
+                  <span class="font-semibold text-teal-700 bg-teal-50 border border-teal-200/70 px-2 py-0.5 rounded-full">${frontPdocEsc(d.category || '其他公版')}</span>
+                  ${d.updatedAt ? `<span>更新於 ${frontPdocDate(d.updatedAt)}</span>` : ''}
+                  ${d.fileSize ? `<span>· ${frontPdocSize(d.fileSize)}</span>` : ''}
+                  <span class="text-slate-500 font-semibold" id="pdoc-dl-cnt-${frontPdocEsc(d.id)}">· 已下載 ${dlCount} 次</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 底部俐落操作列 -->
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-400 truncate min-w-0" title="${frontPdocEsc(d.fileName || '')}">📎 ${frontPdocEsc(d.fileName || '')}</span>
+              <div class="flex items-center gap-2 flex-shrink-0">
+                ${meta.preview ? `<button type="button" onclick="previewPublicDoc('${frontPdocEsc(d.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 hover:text-slate-900 transition-colors cursor-pointer">👁️ 預覽</button>` : ''}
+                <button type="button" onclick="downloadPublicDoc('${frontPdocEsc(d.id)}')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 shadow-xs hover:shadow transition-all active:scale-95 flex items-center gap-1 cursor-pointer">
+                  <span>⬇️</span><span>下載檔案</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function previewPublicDoc(docId) {
+      const d = (frontPublicDocsState.list || []).find(x => x.id === docId);
+      if (!d || !d.fileUrl) return;
+      const meta = frontPdocExtMeta(d.fileName);
+      if (meta.isImage && typeof openImageLightbox === 'function') {
+        openImageLightbox(d.fileUrl, `${d.title} (${d.version || 'v1.0'})`);
+      } else {
+        window.open(d.fileUrl, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    async function downloadPublicDoc(docId) {
+      const d = (frontPublicDocsState.list || []).find(x => x.id === docId);
+      if (!d || !d.fileUrl) return;
+
+      // 1. 立即觸發安全檔案開啟／下載（零延遲）
+      const a = document.createElement('a');
+      a.href = d.fileUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.download = d.fileName || d.title || 'download';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      // 2. 預覽模式不污染正式下載統計
+      if (window.isPreviewMode) {
+        if (typeof toast === 'function') toast(`預覽模式：已開啟「${d.title}」`, 'in', 2400);
+        return;
+      }
+
+      // 3. 樂觀更新畫面累計次數並以原子遞增寫入雲端 publicDocStats
+      const nextCount = Number(frontPublicDocsState.counts[docId] || 0) + 1;
+      frontPublicDocsState.counts[docId] = nextCount;
+      const cntEl = document.getElementById('pdoc-dl-cnt-' + docId);
+      if (cntEl) cntEl.textContent = `· 已下載 ${nextCount} 次`;
+      if (typeof toast === 'function') {
+        toast(`已開始下載「${d.title}」（累計第 ${nextCount} 次）`, 'ok', 2800);
+      }
+
+      if (typeof db !== 'undefined' && db && typeof firebase !== 'undefined' && firebase.firestore) {
+        const writeStat = async () => {
+          await db.collection('systemConfig').doc('publicDocStats').set({
+            counts: { [docId]: firebase.firestore.FieldValue.increment(1) },
+            lastDownloadedAt: { [docId]: new Date().toISOString() }
+          }, { merge: true });
+        };
+        try {
+          await writeStat();
+        } catch (err) {
+          console.warn('downloadPublicDoc stat write warning:', err);
+          if (typeof trySeamlessReAuth === 'function') {
+            try {
+              const ok = await trySeamlessReAuth();
+              if (ok) await writeStat();
+            } catch (e2) {}
+          }
+        }
+      }
+    }
     // ==========================================
     // 閱讀完成率追蹤（Scroll Depth Tracker）
     // ==========================================
