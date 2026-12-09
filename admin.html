@@ -83,6 +83,7 @@
     .ql-picker.ql-size .ql-picker-label[data-value="32pt"]::before, .ql-picker.ql-size .ql-picker-item[data-value="32pt"]::before { content: "32pt"; }
 
     .ql-picker.ql-lineHeight .ql-picker-label::before, .ql-picker.ql-lineHeight .ql-picker-item::before { content: "單行"; }
+    .ql-picker.ql-lineHeight .ql-picker-label[data-value="0.5"]::before, .ql-picker.ql-lineHeight .ql-picker-item[data-value="0.5"]::before { content: "0.5倍"; }
     .ql-picker.ql-lineHeight .ql-picker-label[data-value="1.5"]::before, .ql-picker.ql-lineHeight .ql-picker-item[data-value="1.5"]::before { content: "1.5倍"; }
     .ql-picker.ql-lineHeight .ql-picker-label[data-value="2"]::before, .ql-picker.ql-lineHeight .ql-picker-item[data-value="2"]::before { content: "雙行"; }
     .ql-picker.ql-lineHeight .ql-picker-label[data-value="2.5"]::before, .ql-picker.ql-lineHeight .ql-picker-item[data-value="2.5"]::before { content: "2.5倍"; }
@@ -110,6 +111,8 @@
     .quill-editor div, .ql-editor div {
       margin: 0 !important;
       padding: 0 !important;
+    }
+    .quill-editor div:not([style*="line-height"]), .ql-editor div:not([style*="line-height"]) {
       line-height: 1.15 !important;
     }
     .quill-editor div + div, .ql-editor div + div {
@@ -118,31 +121,43 @@
     .quill-editor p, .ql-editor p {
       margin-top: 0 !important;
       margin-bottom: 0.05rem !important;
-      line-height: 1.15 !important;
       padding: 0 !important;
       color: inherit !important;
+    }
+    .quill-editor p:not([style*="line-height"]), .ql-editor p:not([style*="line-height"]) {
+      line-height: 1.15 !important;
     }
     .quill-editor p:last-child, .ql-editor p:last-child,
     .quill-editor div:last-child, .ql-editor div:last-child {
       margin-bottom: 0 !important;
     }
-    .quill-editor span, .ql-editor span {
+    .quill-editor span:not([style*="line-height"]), .ql-editor span:not([style*="line-height"]) {
       line-height: inherit !important;
     }
-    .quill-editor span[style*="font-size: 13pt"],
-    .quill-editor span[style*="font-size: 14pt"],
-    .quill-editor span[style*="font-size: 16pt"],
-    .quill-editor span[style*="font-size: 18pt"],
-    .ql-editor span[style*="font-size: 13pt"],
-    .ql-editor span[style*="font-size: 14pt"],
-    .ql-editor span[style*="font-size: 16pt"],
-    .ql-editor span[style*="font-size: 18pt"] {
+    .quill-editor span[style*="font-size: 13pt"]:not([style*="line-height"]),
+    .quill-editor span[style*="font-size: 14pt"]:not([style*="line-height"]),
+    .quill-editor span[style*="font-size: 16pt"]:not([style*="line-height"]),
+    .quill-editor span[style*="font-size: 18pt"]:not([style*="line-height"]),
+    .ql-editor span[style*="font-size: 13pt"]:not([style*="line-height"]),
+    .ql-editor span[style*="font-size: 14pt"]:not([style*="line-height"]),
+    .ql-editor span[style*="font-size: 16pt"]:not([style*="line-height"]),
+    .ql-editor span[style*="font-size: 18pt"]:not([style*="line-height"]) {
       line-height: 1.15 !important;
       display: inline !important;
+    }
+    .quill-editor [style*="line-height"] span:not([style*="line-height"]),
+    .ql-editor [style*="line-height"] span:not([style*="line-height"]),
+    .quill-editor [style*="line-height"] p:not([style*="line-height"]),
+    .ql-editor [style*="line-height"] p:not([style*="line-height"]),
+    .quill-editor [style*="line-height"] div:not([style*="line-height"]),
+    .ql-editor [style*="line-height"] div:not([style*="line-height"]) {
+      line-height: inherit !important;
     }
     .ql-editor li p, .quill-editor li p, .pro-table li p {
       display: inline !important;
       margin: 0 !important;
+    }
+    .ql-editor li p:not([style*="line-height"]), .quill-editor li p:not([style*="line-height"]), .pro-table li p:not([style*="line-height"]) {
       line-height: 1.15 !important;
     }
     .ql-boxed, span[style*="border"][style*="solid"] {
@@ -163,8 +178,15 @@
     .ql-editor h1, .ql-editor h2, .ql-editor h3, .ql-editor h4, .ql-editor h5, .ql-editor h6 {
       margin-top: 0.25rem !important;
       margin-bottom: 0.15rem !important;
-      line-height: 1.25 !important;
       font-weight: bold !important;
+    }
+    .quill-editor h1:not([style*="line-height"]), .quill-editor h2:not([style*="line-height"]),
+    .quill-editor h3:not([style*="line-height"]), .quill-editor h4:not([style*="line-height"]),
+    .quill-editor h5:not([style*="line-height"]), .quill-editor h6:not([style*="line-height"]),
+    .ql-editor h1:not([style*="line-height"]), .ql-editor h2:not([style*="line-height"]),
+    .ql-editor h3:not([style*="line-height"]), .ql-editor h4:not([style*="line-height"]),
+    .ql-editor h5:not([style*="line-height"]), .ql-editor h6:not([style*="line-height"]) {
+      line-height: 1.25 !important;
     }
 
     .pro-table, .quill-editor table, .ql-editor table {
@@ -199,7 +221,16 @@
       height: auto !important;
       vertical-align: top;
       word-break: break-word;
+    }
+    .pro-table td:not([style*="line-height"]), .pro-table th:not([style*="line-height"]),
+    .quill-editor table td:not([style*="line-height"]), .quill-editor table th:not([style*="line-height"]) {
       line-height: 1.3 !important;
+    }
+    .pro-table td p:not([style*="line-height"]), .pro-table th p:not([style*="line-height"]),
+    .quill-editor table td p:not([style*="line-height"]), .quill-editor table th p:not([style*="line-height"]),
+    .pro-table td div:not([style*="line-height"]), .pro-table th div:not([style*="line-height"]),
+    .quill-editor table td div:not([style*="line-height"]), .quill-editor table th div:not([style*="line-height"]) {
+      line-height: inherit !important;
     }
     .pro-table th, .quill-editor table th {
       background-color: #f8fafc !important;
@@ -3966,7 +3997,7 @@
   </div>
 </div>
 
-<script src="js/admin.js?v=1795439000"></script>
+<script src="js/admin.js?v=1796786700"></script>
 <script>
   window.addEventListener('load', () => {
     // 執行已讀打卡補登 (Leo Kung & 實質完讀者)

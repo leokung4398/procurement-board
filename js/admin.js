@@ -10,7 +10,7 @@ if (typeof Quill !== 'undefined') {
   
   const LineHeightStyle = new StyleAttributor('lineHeight', 'line-height', {
     scope: Parchment.Scope ? Parchment.Scope.BLOCK : 2,
-    whitelist: ['1', '1.5', '2', '2.5', '3']
+    whitelist: ['0.5', '1', '1.5', '2', '2.5', '3']
   });
   Quill.register(LineHeightStyle, true);
 
@@ -1713,7 +1713,7 @@ function renderSecs(){if(window.tinymce){try{tinymce.remove('.quill-editor');}ca
       },
       font_size_formats: '6pt 8pt 9pt 10pt 11pt 12pt 13pt 14pt 16pt 18pt 20pt 22pt 24pt 26pt 28pt 32pt',
       font_family_formats: 'Inter=Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 微軟正黑體="Microsoft JhengHei", "PingFang TC", "Heiti TC", sans-serif; 新細明體="PMingLiU", "MingLiU", serif; 標楷體="DFKai-SB", "BiauKai", "Kaiti TC", serif; 微軟雅黑="Microsoft YaHei", "PingFang SC", sans-serif; Arial=Arial, Helvetica, sans-serif; Calibri=Calibri, Candara, Segoe, "Segoe UI", Optima, Arial, sans-serif; Times New Roman="Times New Roman", Times, serif; Segoe UI="Segoe UI", Tahoma, Geneva, Verdana, sans-serif; Georgia=Georgia, Garamond, "Times New Roman", serif; Consolas=Consolas, Menlo, Monaco, "Courier New", monospace',
-      line_height_formats: '1 1.5 2 2.5 3',
+      line_height_formats: '0.5 1 1.5 2 2.5 3',
       color_map: [
         '000000', '純黑',
         '334155', '深藍灰 (Slate 700)',

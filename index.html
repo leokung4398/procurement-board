@@ -62,6 +62,8 @@
     .ql-editor div {
       margin: 0 !important;
       padding: 0 !important;
+    }
+    .ql-editor div:not([style*="line-height"]) {
       line-height: 1.15 !important;
     }
     .ql-editor div + div {
@@ -70,28 +72,46 @@
     .ql-editor p {
       margin-top: 0 !important;
       margin-bottom: 0.05rem !important; /* 極致緊湊微邊距 */
-      line-height: 1.15 !important;
       padding: 0 !important;
       color: inherit !important;
+    }
+    .ql-editor p:not([style*="line-height"]) {
+      line-height: 1.15 !important;
     }
     .ql-editor p:last-child,
     .ql-editor div:last-child {
       margin-bottom: 0 !important;
     }
-    .ql-editor span {
+    .ql-editor span:not([style*="line-height"]) {
       line-height: inherit !important;
     }
-    .ql-editor span[style*="font-size: 13pt"],
-    .ql-editor span[style*="font-size: 14pt"],
-    .ql-editor span[style*="font-size: 16pt"],
-    .ql-editor span[style*="font-size: 18pt"] {
+    .ql-editor span[style*="font-size: 13pt"]:not([style*="line-height"]),
+    .ql-editor span[style*="font-size: 14pt"]:not([style*="line-height"]),
+    .ql-editor span[style*="font-size: 16pt"]:not([style*="line-height"]),
+    .ql-editor span[style*="font-size: 18pt"]:not([style*="line-height"]) {
       line-height: 1.15 !important;
       display: inline !important;
+    }
+    .ql-editor [style*="line-height"] span:not([style*="line-height"]),
+    .ql-editor [style*="line-height"] p:not([style*="line-height"]),
+    .ql-editor [style*="line-height"] div:not([style*="line-height"]) {
+      line-height: inherit !important;
     }
     .ql-editor li p {
       display: inline !important;
       margin: 0 !important;
+    }
+    .ql-editor li p:not([style*="line-height"]) {
       line-height: 1.15 !important;
+    }
+    /* 全形空白編排識別：確保每個全形空白 (\u3000) 不被折疊並精準保持一個中文字寬度且繼承行高 */
+    .ql-editor .fw-space,
+    .fw-space {
+      display: inline !important;
+      white-space: pre !important;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif !important;
+      letter-spacing: inherit !important;
+      line-height: inherit !important;
     }
     /* 文字加框 (boxed) 與加圓圈 (circled) 樣式強化，確保上下框線完整不被切邊 */
     .ql-boxed, span[style*="border"][style*="solid"] {
@@ -149,8 +169,13 @@
       height: auto !important;
       vertical-align: top;
       word-break: break-word;
-      line-height: 1.3 !important;
       white-space: normal !important;
+    }
+    #bulletin-content-area table:not(.data-table) td:not([style*="line-height"]),
+    #bulletin-content-area table:not(.data-table) th:not([style*="line-height"]),
+    .pro-table td:not([style*="line-height"]), .pro-table th:not([style*="line-height"]),
+    .ql-editor table td:not([style*="line-height"]), .ql-editor table th:not([style*="line-height"]) {
+      line-height: 1.3 !important;
     }
     #bulletin-content-area table:not(.data-table) td p,
     #bulletin-content-area table:not(.data-table) th p,
@@ -162,7 +187,16 @@
     .ql-editor table td div, .ql-editor table th div {
       margin: 0 !important;
       padding: 0 !important;
-      line-height: 1.3 !important;
+    }
+    #bulletin-content-area table:not(.data-table) td p:not([style*="line-height"]),
+    #bulletin-content-area table:not(.data-table) th p:not([style*="line-height"]),
+    #bulletin-content-area table:not(.data-table) td div:not([style*="line-height"]),
+    #bulletin-content-area table:not(.data-table) th div:not([style*="line-height"]),
+    .pro-table td p:not([style*="line-height"]), .pro-table th p:not([style*="line-height"]),
+    .pro-table td div:not([style*="line-height"]), .pro-table th div:not([style*="line-height"]),
+    .ql-editor table td p:not([style*="line-height"]), .ql-editor table th p:not([style*="line-height"]),
+    .ql-editor table td div:not([style*="line-height"]), .ql-editor table th div:not([style*="line-height"]) {
+      line-height: inherit !important;
     }
     #bulletin-content-area table:not(.data-table) th,
     .pro-table th,
@@ -407,6 +441,14 @@
       #bulletin-content-area .ql-editor table td p,
       #bulletin-content-area .ql-editor table th p {
         font-size: calc(12.5px * var(--reader-scale, 1)) !important;
+      }
+      #bulletin-content-area table:not(.data-table):not([style*="line-height"]),
+      #bulletin-content-area .pro-table:not([style*="line-height"]),
+      #bulletin-content-area .ql-editor table:not([style*="line-height"]),
+      #bulletin-content-area .ql-editor table td:not([style*="line-height"]),
+      #bulletin-content-area .ql-editor table th:not([style*="line-height"]),
+      #bulletin-content-area .ql-editor table td p:not([style*="line-height"]),
+      #bulletin-content-area .ql-editor table th p:not([style*="line-height"]) {
         line-height: 1.35 !important;
       }
       #bulletin-content-area table:not(.data-table) td,
@@ -473,8 +515,11 @@
     #table-fullscreen-body table th {
       border: 1px solid #cbd5e1 !important;
       padding: 7px 10px !important;
-      line-height: 1.4 !important;
       vertical-align: middle;
+    }
+    #table-fullscreen-body table td:not([style*="line-height"]),
+    #table-fullscreen-body table th:not([style*="line-height"]) {
+      line-height: 1.4 !important;
     }
     #table-fullscreen-body table td p,
     #table-fullscreen-body table th p,
@@ -3026,7 +3071,7 @@ async function showKPI(monthOffset = 0) {
                 row.style.fontSize = '12pt';
                 if (li.getAttribute('style')) {
                   row.setAttribute('style', li.getAttribute('style'));
-                  row.style.lineHeight = '1.2';
+                  if (!row.style.lineHeight) row.style.lineHeight = '1.2';
                 }
                 while (li.firstChild) row.appendChild(li.firstChild);
                 container.appendChild(row);
@@ -3041,11 +3086,12 @@ async function showKPI(monthOffset = 0) {
               });
             }
           });
-          // 判斷節點是否為實質空白（忽略空白、換行、&nbsp;、\u00A0、\u3000）
+          // 判斷節點是否為實質空白（忽略一般半形空白、換行、&nbsp;、\u00A0，但【完整保留全形空白 \u3000】作為刻意編排留白！）
           function isNodeEmpty(node) {
             if (!node) return true;
             if (node.nodeType === 3) { // 文字節點
-              return !node.textContent.replace(/[\s\u00A0\u3000\r\n\t]/g, '');
+              if (node.textContent.includes('\u3000')) return false;
+              return !node.textContent.replace(/[ \t\r\n\f\v\u00A0]/g, '');
             }
             if (node.nodeType === 1) { // 元素節點
               const tag = node.tagName.toLowerCase();
@@ -3059,7 +3105,7 @@ async function showKPI(monthOffset = 0) {
             return true;
           }
 
-          // 2. 清除表格上的固定高度行內樣式，並清理表格儲存格中寫死的 height 與首尾多餘空白換行
+          // 2. 清除表格上的固定高度行內樣式，並清理表格儲存格中寫死的 height 與首尾多餘空白換行（保留全形空白 \u3000 與手動行高）
           const tables = doc.querySelectorAll('table');
           tables.forEach(tbl => {
             tbl.style.height = '';
@@ -3070,14 +3116,14 @@ async function showKPI(monthOffset = 0) {
               cell.removeAttribute('height');
               if (cell.tagName.toLowerCase() === 'td' || cell.tagName.toLowerCase() === 'th') {
                 cell.style.padding = '3px 6px';
-                cell.style.lineHeight = '1.3';
+                if (!cell.style.lineHeight) cell.style.lineHeight = '1.3';
                 while (cell.firstChild && isNodeEmpty(cell.firstChild)) cell.firstChild.remove();
                 while (cell.lastChild && isNodeEmpty(cell.lastChild)) cell.lastChild.remove();
                 if (cell.firstChild && cell.firstChild.nodeType === 3) {
-                  cell.firstChild.textContent = cell.firstChild.textContent.replace(/^[\r\n\s]+/, '');
+                  cell.firstChild.textContent = cell.firstChild.textContent.replace(/^[ \t\r\n\f\v]+/, '');
                 }
                 if (cell.lastChild && cell.lastChild.nodeType === 3) {
-                  cell.lastChild.textContent = cell.lastChild.textContent.replace(/[\r\n\s]+$/, '');
+                  cell.lastChild.textContent = cell.lastChild.textContent.replace(/[ \t\r\n\f\v]+$/, '');
                 }
               }
             });
@@ -3125,7 +3171,7 @@ async function showKPI(monthOffset = 0) {
             unwrapPasses++;
             doc.querySelectorAll('div').forEach(d => {
               if (d.parentElement) {
-                const hasOnlyEmptyText = Array.from(d.childNodes).every(n => n.nodeType !== 3 || !n.textContent.trim());
+                const hasOnlyEmptyText = Array.from(d.childNodes).every(n => n.nodeType !== 3 || (!n.textContent.includes('\u3000') && !n.textContent.replace(/[ \t\r\n\f\v\u00A0]/g, '')));
                 if (d.children.length === 1 && hasOnlyEmptyText && !d.className && !d.id && !d.getAttribute('style')) {
                   const firstChild = d.children[0];
                   if (blockTags.includes(firstChild.tagName.toLowerCase())) {
@@ -3144,10 +3190,12 @@ async function showKPI(monthOffset = 0) {
             });
           }
 
-          // 2.4 清理行內殘留過大的 line-height / margin 樣式
+          // 2.4 清理 Word 貼上殘留過大的 line-height / margin 樣式，但完整保留後台編輯器主動選擇之行高 (0.5 / 1 / 1.5 / 2 / 2.5 / 3)
+          const allowedEditorLineHeights = new Set(['0.5', '1', '1.5', '2', '2.5', '3']);
           doc.querySelectorAll('*').forEach(el => {
             if (el.style) {
-              if (el.style.lineHeight && (parseFloat(el.style.lineHeight) > 1.25 || el.style.lineHeight.includes('px'))) {
+              const rawLH = (el.style.lineHeight || '').trim();
+              if (rawLH && !allowedEditorLineHeights.has(rawLH) && (parseFloat(rawLH) > 1.25 || rawLH.includes('px'))) {
                 el.style.lineHeight = '1.2';
               }
               if (el.tagName.toLowerCase() === 'div' && el.style.margin) {
@@ -3197,38 +3245,38 @@ async function showKPI(monthOffset = 0) {
           console.warn('clnHtm DOM sanitization error:', e);
         }
 
-        // 4. 清理字串層級的多餘空白標籤 (包含 <div></div>, <p></p>, <div>&nbsp;</div>)
-        h = h.replace(/<(?:div|p)[^>]*>(?:\s|&nbsp;|<br\s*\/?>)*<\/(?:div|p)>/gi, '');
-        h = h.replace(/(?:<(?:div|p)[^>]*>(?:\s|&nbsp;|<br\s*\/?>)*<\/(?:div|p)>\s*)+/gi, '');
+        // 4. 清理字串層級的多餘空白標籤 (僅匹配一般半形空白 [ \t\r\n\f\v]，絕不誤刪全形空白 \u3000 編排！)
+        h = h.replace(/<(?:div|p)[^>]*>(?:[ \t\r\n\f\v]|&nbsp;|<br\s*\/?>)*<\/(?:div|p)>/gi, '');
+        h = h.replace(/(?:<(?:div|p)[^>]*>(?:[ \t\r\n\f\v]|&nbsp;|<br\s*\/?>)*<\/(?:div|p)>[ \t\r\n\f\v]*)+/gi, '');
 
         let r = h;
         let lastR = '';
         while (r !== lastR) {
           lastR = r;
-          // 清理開頭空白
-          r = r.replace(/^(?:\s*<(?:p|div)[^>]*>(?:<br\s*\/?>|&nbsp;|\s)*<\/(?:p|div)>\s*)+/gi, '');
-          r = r.replace(/^(?:\s*<br\s*\/?>\s*)+/gi, '');
-          r = r.replace(/^(?:\s*)(<(?:p|div)[^>]*>)(?:\s*<br\s*\/?>|&nbsp;|\s)+/gi, '');
+          // 清理開頭一般空白（完整保留段首全形空白 \u3000 縮排與刻意留白行）
+          r = r.replace(/^(?:[ \t\r\n\f\v]*<(?:p|div)[^>]*>(?:<br\s*\/?>|&nbsp;|[ \t\r\n\f\v])*<\/(?:p|div)>[ \t\r\n\f\v]*)+/gi, '');
+          r = r.replace(/^(?:[ \t\r\n\f\v]*<br\s*\/?>[ \t\r\n\f\v]*)+/gi, '');
+          r = r.replace(/^(?:[ \t\r\n\f\v]*)(<(?:p|div)[^>]*>)(?:[ \t\r\n\f\v]*<br\s*\/?>|&nbsp;|[ \t\r\n\f\v])+/gi, '$1');
           
-          // 清理結尾空白 (包含連續的 <div>&nbsp;</div> 或 <p>&nbsp;</p>)
-          r = r.replace(/(?:\s*<(?:p|div)[^>]*>(?:<br\s*\/?>|&nbsp;|\s)*<\/(?:p|div)>\s*)+$/gi, '');
-          r = r.replace(/(?:\s*<br\s*\/?>\s*)+$/gi, '');
-          r = r.replace(/(?:<br\s*\/?>|&nbsp;|\s)+(<\/(?:p|div)>\s*)$/gi, '');
-          r = r.replace(/(?:&nbsp;|\s)+$/gi, '');
+          // 清理結尾一般空白 (保留全形空白 \u3000)
+          r = r.replace(/(?:[ \t\r\n\f\v]*<(?:p|div)[^>]*>(?:<br\s*\/?>|&nbsp;|[ \t\r\n\f\v])*<\/(?:p|div)>[ \t\r\n\f\v]*)+$/gi, '');
+          r = r.replace(/(?:[ \t\r\n\f\v]*<br\s*\/?>[ \t\r\n\f\v]*)+$/gi, '');
+          r = r.replace(/(?:<br\s*\/?>|&nbsp;|[ \t\r\n\f\v])+(<\/(?:p|div)>[ \t\r\n\f\v]*)$/gi, '$1');
+          r = r.replace(/(?:&nbsp;|[ \t\r\n\f\v])+$/gi, '');
         }
         
-        // 清理緊接在 </table> 後面的無意義空白元素
-        r = r.replace(/(<\/table>\s*)(?:<(?:div|p)[^>]*>(?:&nbsp;|\s|<br\s*\/?>)*<\/(?:div|p)>\s*)+/gi, '$1');
+        // 清理緊接在 </table> 後面的無意義空白元素（保留全形空白 \u3000）
+        r = r.replace(/(<\/table>[ \t\r\n\f\v]*)(?:<(?:div|p)[^>]*>(?:&nbsp;|[ \t\r\n\f\v]|<br\s*\/?>)*<\/(?:div|p)>[ \t\r\n\f\v]*)+/gi, '$1');
         
         // 5. 針對標題與列表間的嵌套多餘 div 進行解除與間距標準化（標準一個中文字節高）
-        r = r.replace(/<div>\s*<div>(<span[^>]*><strong>📋.*?<\/strong><\/span>)<\/div>\s*<div>\s*<div>\s*(<table)/gi, '<div class="mt-2.5 mb-1">$1</div>$2');
+        r = r.replace(/<div>[ \t\r\n\f\v]*<div>(<span[^>]*><strong>📋.*?<\/strong><\/span>)<\/div>[ \t\r\n\f\v]*<div>[ \t\r\n\f\v]*<div>[ \t\r\n\f\v]*(<table)/gi, '<div class="mt-2.5 mb-1">$1</div>$2');
         
         // 針對標題與條目間有多餘空行、或末尾多出空行的情況進行折疊
-        r = r.replace(/<\/p>\s*<div class="space-y-1">/gi, '</p><div>');
-        r = r.replace(/<\/p>\s*<br\s*\/?>/gi, '</p>');
-        r = r.replace(/<br\s*\/?>\s*<div/gi, '<div');
+        r = r.replace(/<\/p>[ \t\r\n\f\v]*<div class="space-y-1">/gi, '</p><div>');
+        r = r.replace(/<\/p>[ \t\r\n\f\v]*<br\s*\/?>/gi, '</p>');
+        r = r.replace(/<br\s*\/?>[ \t\r\n\f\v]*<div/gi, '<div');
         
-        return r.trim();
+        return r.replace(/^[ \t\r\n\f\v]+|[ \t\r\n\f\v]+$/g, '');
       }
 
       async function renderActiveBulletin() {
@@ -3654,11 +3702,12 @@ const editableAttr = state.isEditMode ? 'contenteditable="true"' : '';
         </div>
       `;
 
-      // 即時清理瀏覽器渲染後的所有空 div / 空 p / 空標籤，徹底根除多餘行距
+      // 即時清理瀏覽器渲染後的所有空 div / 空 p / 空標籤，但完整辨識並保留全形空白 (\u3000) 編排
       function isLiveNodeEmpty(node) {
         if (!node) return true;
         if (node.nodeType === 3) {
-          return !node.textContent.replace(/[\s\u00A0\u3000\r\n\t]/g, '');
+          if (node.textContent.includes('\u3000')) return false;
+          return !node.textContent.replace(/[ \t\r\n\f\v\u00A0]/g, '');
         }
         if (node.nodeType === 1) {
           const tag = node.tagName.toLowerCase();
@@ -3692,7 +3741,7 @@ const editableAttr = state.isEditMode ? 'contenteditable="true"' : '';
           p.remove();
         }
       });
-      // 解開無用單一區塊子元素的純容器 div（包含包著 table、p 或其它 div 的情況），避免誤拆含 span/strong 的行內元素
+      // 解開無用單一區塊子元素的純容器 div（包含包著 table、p 或其它 div 的情況），避免誤拆含 span/strong 或全形空白的行內元素
       const liveBlockTags = ['div', 'p', 'table', 'ul', 'ol', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
       let unwrapLive = true;
       let unwrapLivePasses = 0;
@@ -3700,7 +3749,7 @@ const editableAttr = state.isEditMode ? 'contenteditable="true"' : '';
         unwrapLive = false;
         unwrapLivePasses++;
         container.querySelectorAll('.ql-editor div').forEach(d => {
-          const hasOnlyEmptyText = Array.from(d.childNodes).every(n => n.nodeType !== 3 || !n.textContent.trim());
+          const hasOnlyEmptyText = Array.from(d.childNodes).every(n => n.nodeType !== 3 || (!n.textContent.includes('\u3000') && !n.textContent.replace(/[ \t\r\n\f\v\u00A0]/g, '')));
           if (d.children.length === 1 && hasOnlyEmptyText && !d.className && !d.id && !d.getAttribute('style') && d.parentElement) {
             if (liveBlockTags.includes(d.children[0].tagName.toLowerCase())) {
               d.parentElement.replaceChild(d.children[0], d);
@@ -3725,6 +3774,39 @@ const editableAttr = state.isEditMode ? 'contenteditable="true"' : '';
           toRemove.remove();
         }
       });
+
+      // 前台辨識並精準保護後台使用全形空白 (\u3000) 所設計之縮排與對齊編排（不折疊、保持精準中文字寬度且繼承行高）
+      if (!state.isEditMode) {
+        const fwTargets = [];
+        container.querySelectorAll('.ql-editor').forEach(ed => {
+          const walker = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT, null);
+          let tNode;
+          while ((tNode = walker.nextNode())) {
+            if (!tNode.nodeValue || !tNode.nodeValue.includes('\u3000')) continue;
+            const pEl = tNode.parentElement;
+            if (!pEl || pEl.closest('.fw-space, script, style, textarea')) continue;
+            fwTargets.push(tNode);
+          }
+        });
+        fwTargets.forEach(tNode => {
+          const parts = tNode.nodeValue.split(/(\u3000+)/g);
+          if (parts.length <= 1) return;
+          const frag = document.createDocumentFragment();
+          parts.forEach(part => {
+            if (!part) return;
+            if (/^\u3000+$/.test(part)) {
+              const sp = document.createElement('span');
+              sp.className = 'fw-space';
+              sp.setAttribute('data-fw-count', String(part.length));
+              sp.textContent = part;
+              frag.appendChild(sp);
+            } else {
+              frag.appendChild(document.createTextNode(part));
+            }
+          });
+          if (tNode.parentNode) tNode.parentNode.replaceChild(frag, tNode);
+        });
+      }
 
       // 行動版智慧表格自適應排版（方案 1 解除殘留欄寬與料號防斷行 + 方案 2 橫向滑動導引 + 方案 3 全螢幕放大）
       enhanceResponsiveTables(container);
