@@ -659,7 +659,7 @@
     <div id="table-fullscreen-body" class="fs-sz-md flex-1 overflow-auto p-3 sm:p-5 bg-white custom-scroll"></div>
   </div>
 
-  <!-- 採購公版文件庫：右側毛玻璃滑出抽屜 (Slide-Over Drawer · 方案 A) -->
+  <!-- 公報與規範專區：右側毛玻璃滑出抽屜 (Slide-Over Drawer · 方案 A) -->
   <div id="public-docs-drawer" data-no-highlight="true" data-print-hide="true" class="hidden fixed inset-0 z-[190]" aria-modal="true" role="dialog" aria-labelledby="pdoc-drawer-title">
     <!-- 背景毛玻璃遮罩 -->
     <div id="public-docs-backdrop" onclick="closePublicDocsDrawer()" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm opacity-0 transition-opacity duration-200"></div>
@@ -668,17 +668,17 @@
       <!-- 抽屜標題列 -->
       <div class="px-5 py-4 border-b border-slate-200/90 bg-gradient-to-r from-teal-50/90 via-white to-emerald-50/70 flex items-center justify-between gap-3 flex-shrink-0">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center text-lg shadow-sm flex-shrink-0">📁</div>
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center text-lg shadow-sm flex-shrink-0">🗃️</div>
           <div class="min-w-0">
             <h3 id="pdoc-drawer-title" class="text-base sm:text-lg font-extrabold text-slate-800 tracking-tight flex items-center gap-2">
-              <span>採購公版文件庫</span>
+              <span>公報與規範專區</span>
               <span id="pdoc-drawer-total" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-200">0 份</span>
             </h3>
-            <p class="text-xs text-slate-500 mt-0.5 truncate">常駐標準表單與作業規範，隨時下載最新版本</p>
+            <p class="text-xs text-slate-500 mt-0.5 truncate">公司公報、管理辦法、作業規範及文件下載</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 flex-shrink-0">
-          <button type="button" onclick="loadPublicDocs(true)" class="p-2 rounded-xl text-slate-500 hover:text-teal-700 hover:bg-teal-50 transition-colors cursor-pointer" title="重新整理最新公版清單">
+          <button type="button" onclick="loadPublicDocs(true)" class="p-2 rounded-xl text-slate-500 hover:text-teal-700 hover:bg-teal-50 transition-colors cursor-pointer" title="重新整理最新專區文件清單">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
           </button>
           <button type="button" onclick="closePublicDocsDrawer()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer" title="關閉 (Esc)">
@@ -687,14 +687,15 @@
         </div>
       </div>
 
-      <!-- 搜尋與分類快篩列 -->
-      <div class="px-5 py-3.5 bg-slate-50/80 border-b border-slate-200/80 space-y-3 flex-shrink-0">
+      <!-- 搜尋與四大分類快篩列 -->
+      <div class="px-5 py-3.5 bg-slate-50/80 border-b border-slate-200/80 space-y-2.5 flex-shrink-0">
         <div class="relative">
-          <input type="text" id="pdoc-front-search" oninput="renderFrontPublicDocs()" class="w-full text-sm py-2 pl-9 pr-8 bg-white border border-slate-200 rounded-xl shadow-2xs focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-teal-400 transition-all" placeholder="搜尋表單名稱、關鍵字或用途說明...">
+          <input type="text" id="pdoc-front-search" oninput="renderFrontPublicDocs()" class="w-full text-sm py-2 pl-9 pr-8 bg-white border border-slate-200 rounded-xl shadow-2xs focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-teal-400 transition-all" placeholder="搜尋公報、管理辦法、SOP 或表單名稱...">
           <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
           <button type="button" id="pdoc-front-clear" onclick="document.getElementById('pdoc-front-search').value='';renderFrontPublicDocs()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center text-[11px] font-bold cursor-pointer">✕</button>
         </div>
         <div id="pdoc-front-cats" class="flex flex-wrap items-center gap-1.5"></div>
+        <div id="pdoc-front-cat-desc" class="text-[11px] font-medium text-teal-800 bg-teal-50/80 border border-teal-200/70 rounded-lg px-3 py-1.5 flex items-center gap-1.5"></div>
       </div>
 
       <!-- 文件卡片清單主區 -->
@@ -814,10 +815,10 @@
           <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
           <span>績效統計</span>
         </button>
-        <!-- 公版文件庫入口按鈕 (方案 A：頂部精緻松石綠微漸層 ＋ 滑出抽屜) -->
-        <button type="button" id="public-docs-nav-btn" onclick="openPublicDocsDrawer()" class="hidden px-3 py-2 rounded text-sm font-semibold border border-teal-300/90 text-teal-800 bg-gradient-to-r from-teal-50 via-emerald-50 to-cyan-50/80 hover:from-teal-100 hover:to-emerald-100 hover:border-teal-400 hover:text-teal-900 transition-all duration-200 shadow-xs hover:shadow-sm items-center gap-1.5 group active:scale-95 cursor-pointer" title="開啟採購公版文件庫，下載最新表單與作業規範">
-          <span class="inline-block transform group-hover:scale-110 transition-transform duration-200 text-sm">📁</span>
-          <span class="tracking-wide">公版文件庫</span>
+        <!-- 公報與規範專區入口按鈕 (方案 A：頂部精緻松石綠微漸層 ＋ 滑出抽屜) -->
+        <button type="button" id="public-docs-nav-btn" onclick="openPublicDocsDrawer()" class="hidden px-3 py-2 rounded text-sm font-semibold border border-teal-300/90 text-teal-800 bg-gradient-to-r from-teal-50 via-emerald-50 to-cyan-50/80 hover:from-teal-100 hover:to-emerald-100 hover:border-teal-400 hover:text-teal-900 transition-all duration-200 shadow-xs hover:shadow-sm items-center gap-1.5 group active:scale-95 cursor-pointer" title="開啟公報與規範專區（公司公報、管理辦法、作業規範及文件下載）">
+          <span class="inline-block transform group-hover:scale-110 transition-transform duration-200 text-sm">🗃️</span>
+          <span class="tracking-wide">公報與規範專區</span>
           <span id="public-docs-count-badge" class="text-[11px] font-bold bg-white/90 text-teal-700 border border-teal-200 px-1.5 py-0.5 rounded-full leading-tight">0</span>
           <span id="public-docs-new-dot" class="hidden text-[9px] font-extrabold bg-rose-500 text-white px-1.5 py-0.5 rounded-full leading-tight animate-pulse">NEW</span>
         </button>
@@ -4304,10 +4305,19 @@ const editableAttr = state.isEditMode ? 'contenteditable="true"' : '';
     });
 
     // ==========================================
-    // 採購公版文件庫（方案 A：頂部入口 ＋ 右側滑出抽屜 ＋ 原子累計下載次數）
+    // 公報與規範專區（方案 A：頂部入口 ＋ 右側滑出抽屜 ＋ 四大分類 ＋ 原子累計下載次數）
     // ==========================================
+    const FRONT_PDOC_CAT_META = {
+      '公司公報': { icon: '🏛️', desc: '正式公報及公告', pill: 'text-indigo-700 bg-indigo-50 border-indigo-200/80' },
+      '管理辦法': { icon: '⚖️', desc: '管理制度及權責規定', pill: 'text-amber-800 bg-amber-50 border-amber-200/80' },
+      '作業規範': { icon: '📐', desc: 'SOP、作業流程及執行標準', pill: 'text-teal-700 bg-teal-50 border-teal-200/80' },
+      '表單文件': { icon: '📝', desc: '公版表單及相關附件', pill: 'text-blue-700 bg-blue-50 border-blue-200/80' }
+    };
+    function frontPdocCatMeta(cat) {
+      return FRONT_PDOC_CAT_META[cat] || { icon: '📁', desc: '專區文件分類', pill: 'text-slate-700 bg-slate-100 border-slate-200' };
+    }
     const frontPublicDocsState = {
-      categories: ['請購表單', '供應商報價', '作業規範 SOP', '其他公版'],
+      categories: ['公司公報', '管理辦法', '作業規範', '表單文件'],
       list: [],
       counts: {},
       activeCat: 'ALL',
@@ -4398,7 +4408,7 @@ const editableAttr = state.isEditMode ? 'contenteditable="true"' : '';
           const data = docSnap.data() || {};
           frontPublicDocsState.categories = (Array.isArray(data.categories) && data.categories.length)
             ? data.categories
-            : ['請購表單', '供應商報價', '作業規範 SOP', '其他公版'];
+            : ['公司公報', '管理辦法', '作業規範', '表單文件'];
           frontPublicDocsState.list = Array.isArray(data.list) ? data.list : [];
         } else {
           frontPublicDocsState.list = [];
@@ -4413,7 +4423,7 @@ const editableAttr = state.isEditMode ? 'contenteditable="true"' : '';
           renderFrontPublicDocs();
         }
         if (showFeedback && typeof toast === 'function') {
-          toast('已更新最新公版文件清單 ✓', 'ok', 2000);
+          toast('已更新最新專區文件清單 ✓', 'ok', 2000);
         }
       } catch (e) {
         console.warn('loadPublicDocs warning:', e);
@@ -4436,7 +4446,7 @@ const editableAttr = state.isEditMode ? 'contenteditable="true"' : '';
       if (!frontPublicDocsState.loaded) {
         const listEl = document.getElementById('pdoc-front-list');
         if (listEl) {
-          listEl.innerHTML = '<div class="py-16 text-center text-slate-400 text-sm">載入公版文件庫中...</div>';
+          listEl.innerHTML = '<div class="py-16 text-center text-slate-400 text-sm">載入公報與規範專區中...</div>';
         }
         await loadPublicDocs(false);
       } else {
@@ -4478,17 +4488,26 @@ const editableAttr = state.isEditMode ? 'contenteditable="true"' : '';
       const kw = (searchInp ? searchInp.value : '').trim().toLowerCase();
       if (clearBtn) clearBtn.classList.toggle('hidden', !kw);
 
-      // 動態呈現分類膠囊
+      // 永遠完整呈現四大標準分類膠囊（以及自訂分類），並於下方顯示清楚定位導讀
       const catsWrap = document.getElementById('pdoc-front-cats');
+      const catDescEl = document.getElementById('pdoc-front-cat-desc');
       const catList = ['ALL', ...frontPublicDocsState.categories];
       if (catsWrap) {
         catsWrap.innerHTML = catList.map(c => {
           const cnt = c === 'ALL' ? activeList.length : activeList.filter(d => d.category === c).length;
-          if (c !== 'ALL' && cnt === 0) return '';
           const isAct = frontPublicDocsState.activeCat === c;
-          const lbl = c === 'ALL' ? `全部 (${cnt})` : `${c} (${cnt})`;
-          return `<button type="button" onclick="setFrontPublicDocCat('${frontPdocEsc(c)}')" class="px-3 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer ${isAct ? 'bg-teal-600 text-white border-teal-600 shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:border-teal-300 hover:text-teal-700'}">${frontPdocEsc(lbl)}</button>`;
+          const cm = c === 'ALL' ? null : frontPdocCatMeta(c);
+          const lbl = c === 'ALL' ? `全部 (${cnt})` : `${cm.icon} ${c} (${cnt})`;
+          return `<button type="button" onclick="setFrontPublicDocCat('${frontPdocEsc(c)}')" class="px-2.5 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer ${isAct ? 'bg-teal-600 text-white border-teal-600 shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:border-teal-300 hover:text-teal-700'}">${frontPdocEsc(lbl)}</button>`;
         }).join('');
+      }
+      if (catDescEl) {
+        if (frontPublicDocsState.activeCat === 'ALL') {
+          catDescEl.innerHTML = '<span>📁</span><span>涵蓋 <strong>公司公報</strong>、<strong>管理辦法</strong>、<strong>作業規範</strong> 與 <strong>表單文件</strong> 四大類文件</span>';
+        } else {
+          const cm = frontPdocCatMeta(frontPublicDocsState.activeCat);
+          catDescEl.innerHTML = `<span>${cm.icon}</span><span><strong>${frontPdocEsc(frontPublicDocsState.activeCat)}</strong>：${frontPdocEsc(cm.desc)}</span>`;
+        }
       }
 
       const filtered = activeList.filter(d => {
@@ -4504,11 +4523,17 @@ const editableAttr = state.isEditMode ? 'contenteditable="true"' : '';
       if (!listEl) return;
 
       if (filtered.length === 0) {
+        const emptyTitle = activeList.length === 0
+          ? '專區目前尚未上架文件'
+          : (frontPublicDocsState.activeCat !== 'ALL' && !kw ? `「${frontPdocEsc(frontPublicDocsState.activeCat)}」分類目前尚無文件` : '找不到符合條件的專區文件');
+        const emptyHint = activeList.length === 0
+          ? '公司公報、管理辦法、作業規範與公版表單上架後將集中顯示於此'
+          : '可切換上方其他分類或清除搜尋關鍵字瀏覽全部文件';
         listEl.innerHTML = `
           <div class="bg-white rounded-2xl border border-dashed border-slate-200 py-14 px-6 text-center text-slate-400">
-            <div class="text-4xl mb-3">📂</div>
-            <p class="text-sm font-bold text-slate-600">${activeList.length === 0 ? '目前尚未上架公版文件' : '找不到符合條件的公版文件'}</p>
-            <p class="text-xs text-slate-400 mt-1.5">${activeList.length === 0 ? '採購組日後上架的常用表單與規範將集中顯示於此處' : '請嘗試更換分類或清除搜尋關鍵字'}</p>
+            <div class="text-4xl mb-3">🗃️</div>
+            <p class="text-sm font-bold text-slate-600">${emptyTitle}</p>
+            <p class="text-xs text-slate-400 mt-1.5">${emptyHint}</p>
           </div>
         `;
         return;
@@ -4516,6 +4541,7 @@ const editableAttr = state.isEditMode ? 'contenteditable="true"' : '';
 
       listEl.innerHTML = filtered.map(d => {
         const meta = frontPdocExtMeta(d.fileName);
+        const cm = frontPdocCatMeta(d.category);
         const isRecent = frontPdocIsRecent(d.updatedAt || d.createdAt);
         const dlCount = Number(frontPublicDocsState.counts[d.id] || 0);
         return `
@@ -4537,7 +4563,7 @@ const editableAttr = state.isEditMode ? 'contenteditable="true"' : '';
                 </div>
                 ${d.description ? `<p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${frontPdocEsc(d.description)}</p>` : ''}
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400 mt-2">
-                  <span class="font-semibold text-teal-700 bg-teal-50 border border-teal-200/70 px-2 py-0.5 rounded-full">${frontPdocEsc(d.category || '其他公版')}</span>
+                  <span class="font-semibold border px-2 py-0.5 rounded-full ${cm.pill}">${cm.icon} ${frontPdocEsc(d.category || '表單文件')}</span>
                   ${d.updatedAt ? `<span>更新於 ${frontPdocDate(d.updatedAt)}</span>` : ''}
                   ${d.fileSize ? `<span>· ${frontPdocSize(d.fileSize)}</span>` : ''}
                   <span class="text-slate-500 font-semibold" id="pdoc-dl-cnt-${frontPdocEsc(d.id)}">· 已下載 ${dlCount} 次</span>
