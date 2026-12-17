@@ -1681,7 +1681,7 @@ function renderSecs(){if(window.tinymce){try{tinymce.remove('.quill-editor');}ca
       menubar: false,
       placeholder: '點擊此處輸入公告內容（可使用上方工具列排版、插入表格或連結）...',
       plugins: 'table lists link image autolink searchreplace wordcount',
-      toolbar: 'undo redo | fontfamily fontsize | bold italic underline strikethrough | boxed circled | forecolor backcolor stdcolor | alignleft aligncenter alignright alignjustify | merge_center table | lineheight removeformat',
+      toolbar: 'undo redo | fontfamily fontsize lineheight fullspace | bold italic underline strikethrough | boxed circled | forecolor backcolor stdcolor | alignleft aligncenter alignright alignjustify | merge_center table | removeformat',
       fixed_toolbar_container: '#toolbar-portal',
       toolbar_mode: 'sliding',
       table_toolbar: 'tableprops tabledelete | tableinsertrowbefore tableinsertrowafter tabledeleterow | tableinsertcolbefore tableinsertcolafter tabledeletecol | tablemergecells tablesplitcells | tablecellvalign',
@@ -1795,6 +1795,61 @@ function renderSecs(){if(window.tinymce){try{tinymce.remove('.quill-editor');}ca
       color_cols: 8,
       custom_colors: false,
       setup: function(editor) {
+        const insertFullWidthSpaces = function(count) {
+          editor.focus();
+          const spaces = '\u3000'.repeat(count);
+          editor.undoManager.transact(function() {
+            editor.insertContent(spaces);
+          });
+        };
+        editor.ui.registry.addSplitButton('fullspace', {
+          text: '全形空白',
+          tooltip: '插入全形空白（點一下插 1 格；點右側箭頭可快選 2 格／4 格縮排或半形轉全形）',
+          onAction: function () {
+            insertFullWidthSpaces(1);
+          },
+          onItemAction: function (_api, value) {
+            if (value === '1' || value === '2' || value === '4') {
+              insertFullWidthSpaces(Number(value));
+              return;
+            }
+            if (value === 'convert') {
+              editor.focus();
+              const rawHtml = editor.selection.getContent({ format: 'html' });
+              if (!rawHtml) {
+                if (typeof toast === 'function') toast('請先反白選取要轉換空白的文字', 'in');
+                return;
+              }
+              const wrap = document.createElement('div');
+              wrap.innerHTML = rawHtml;
+              const walker = document.createTreeWalker(wrap, NodeFilter.SHOW_TEXT, null);
+              let changed = false;
+              let tn;
+              while ((tn = walker.nextNode())) {
+                if (/[ \u00a0]/.test(tn.nodeValue)) {
+                  tn.nodeValue = tn.nodeValue.replace(/[ \u00a0]/g, '\u3000');
+                  changed = true;
+                }
+              }
+              if (changed) {
+                editor.undoManager.transact(function() {
+                  editor.selection.setContent(wrap.innerHTML);
+                });
+                if (typeof toast === 'function') toast('已將選取範圍內的半形空白轉為全形空白', 'ok');
+              } else {
+                if (typeof toast === 'function') toast('選取範圍內沒有可轉換的半形空白', 'in');
+              }
+            }
+          },
+          fetch: function (callback) {
+            callback([
+              { type: 'choiceitem', text: '插入 1 格全形空白（　）', value: '1' },
+              { type: 'choiceitem', text: '插入 2 格全形縮排（　　）', value: '2' },
+              { type: 'choiceitem', text: '插入 4 格全形對齊（　　　　）', value: '4' },
+              { type: 'choiceitem', text: '將選取的半形空白轉為全形', value: 'convert' }
+            ]);
+          }
+        });
         editor.ui.registry.addButton('boxed', {
           text: '🄰',
           tooltip: '文字加框',

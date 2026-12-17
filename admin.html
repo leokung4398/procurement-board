@@ -318,6 +318,27 @@
     #toolbar-portal .tox-toolbar-over {
       overflow: visible !important;
     }
+    /* 全形空白專屬按鈕：與字體大小／行高並存，清晰辨識免切換輸入法 */
+    #toolbar-portal .tox-split-button[aria-label*="全形空白"] {
+      background: #f8fafc !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 6px !important;
+      margin: 0 3px !important;
+      transition: all 0.15s ease !important;
+    }
+    #toolbar-portal .tox-split-button[aria-label*="全形空白"]:hover {
+      background: #eef2ff !important;
+      border-color: #818cf8 !important;
+    }
+    #toolbar-portal .tox-split-button[aria-label*="全形空白"] .tox-tbtn__select-label {
+      font-size: 12px !important;
+      font-weight: 600 !important;
+      color: #334155 !important;
+      padding: 0 2px !important;
+    }
+    #toolbar-portal .tox-split-button[aria-label*="全形空白"]:hover .tox-tbtn__select-label {
+      color: #4338ca !important;
+    }
 
     /* TinyMCE Overflow Menu Horizontal Layout (限定僅作用於滑動溢出選單，避免破壞任何對話框) */
     .tox-tinymce-aux .tox-toolbar__overflow,
@@ -4137,7 +4158,7 @@
   </div>
 </div>
 
-<script src="js/admin.js?v=1796798500"></script>
+<script src="js/admin.js?v=1797485000"></script>
 <script>
   window.addEventListener('load', () => {
     // 執行已讀打卡補登 (Leo Kung & 實質完讀者)
