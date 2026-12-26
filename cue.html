@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouBike 採購雲端佈告欄｜V12 記憶錨點與掌心小抄</title>
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --card: #FFFFFF;
+    --sunny: #D97706;
+    --sunny-soft: #FEF3C7;
+    --sunny-bdr: #F59E0B;
+    --leo: #2563EB;
+    --leo-soft: #DBEAFE;
+    --leo-bdr: #60A5FA;
+    --vid: #059669;
+    --vid-soft: #D1FAE5;
+    --vid-bdr: #34D399;
+    --both: #7C2D12;
+    --both-soft: #FFEDD5;
+    --text: #1E293B;
+    --muted: #64748B;
+    --num: #DC2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 60px;
+  }
+  /* Sticky Top Control Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(42, 37, 33, 0.96);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    padding: 10px 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  }
+  .topbar-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 15px;
+    color: #FDE68A;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-grp {
+    display: inline-flex;
+    background: rgba(255,255,255,0.12);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  button {
+    font-family: inherit;
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 12.5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    color: #E2E8F0;
+    background: transparent;
+    transition: all 0.15s;
+  }
+  button:hover { color: #fff; background: rgba(255,255,255,0.12); }
+  button.active { background: #F59E0B; color: #1E293B; }
+  button.active-leo { background: #3B82F6; color: #fff; }
+  button.print-btn {
+    background: #10B981;
+    color: #fff;
+    padding: 6px 14px;
+  }
+  button.print-btn:hover { background: #059669; }
+
+  /* Rehearsal Stopwatch */
+  .timer-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #0F172A;
+    border: 1px solid #475569;
+    border-radius: 999px;
+    padding: 4px 10px;
+  }
+  .timer-val {
+    font-family: Consolas, monospace;
+    font-size: 16px;
+    font-weight: 800;
+    color: #34D399;
+    min-width: 54px;
+    text-align: center;
+  }
+  .timer-val.warn { color: #FBBF24; }
+  .timer-val.danger { color: #F87171; }
+  .t-btn {
+    padding: 3px 9px;
+    font-size: 11.5px;
+    background: #334155;
+    color: #fff;
+  }
+
+  .container {
+    max-width: 1120px;
+    margin: 18px auto 0;
+    padding: 0 14px;
+  }
+
+  /* Acer PresenterPro Quick Banner */
+  .acer-tip {
+    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+    border: 1.5px solid #F59E0B;
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13.5px;
+  }
+  .acer-tip strong { color: #92400E; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .lg-pill {
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  /* Stage Divider */
+  .stage-bar {
+    margin: 18px 0 10px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    background: #2A2521;
+    color: #FDE68A;
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Timeline Cards */
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cue-card {
+    background: var(--card);
+    border-radius: 14px;
+    border-left: 7px solid var(--sunny);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: 118px 1fr 165px;
+    gap: 14px;
+    align-items: center;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .cue-card:hover { box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1); }
+  .cue-card[data-role="leo"] { border-left-color: var(--leo); }
+  .cue-card[data-role="both"] { border-left-color: var(--both); background: #FFFDF7; }
+  .cue-card[data-video="1"] { border-left-color: var(--vid); background: #F0FDF4; }
+
+  /* Left Meta Column */
+  .meta-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-right: 1px dashed #E2E8F0;
+    padding-right: 10px;
+  }
+  .p-num {
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+  .role-tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+    width: fit-content;
+  }
+  .role-sunny { background: var(--sunny-soft); color: #92400E; }
+  .role-leo { background: var(--leo-soft); color: #1E40AF; }
+  .role-both { background: var(--both-soft); color: #7C2D12; }
+  .role-vid { background: var(--vid-soft); color: #065F46; }
+  .time-str {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  /* Center Anchor Flow */
+  .anchor-col { min-width: 0; }
+  .slide-sub {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .anchors-flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+  }
+  .anchor-pill {
+    background: #F8FAFC;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #0F172A;
+  }
+  .anchor-pill .hl {
+    color: var(--num);
+    font-weight: 900;
+  }
+  .click-chip {
+    background: #EA580C;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 999px;
+    box-shadow: 0 2px 4px rgba(234,88,12,0.25);
+    white-space: nowrap;
+  }
+  .click-chip.vid-chip { background: #059669; }
+  .laser-chip {
+    background: #FEE2E2;
+    color: #B91C1C;
+    border: 1px solid #FCA5A5;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  /* Full Script Box (Shown in Memorize Mode or on click in Quiz Mode!) */
+  .full-script {
+    margin-top: 9px;
+    padding: 9px 12px;
+    background: #F8FAFC;
+    border-radius: 9px;
+    border: 1px solid #E2E8F0;
+    font-size: 14px;
+    color: #334155;
+    line-height: 1.6;
+    display: none;
+  }
+  body.mode-memorize .full-script { display: block; }
+  body.mode-quiz .cue-card { cursor: pointer; }
+  body.mode-quiz .cue-card.revealed .full-script { display: block; }
+  .quiz-hint {
+    display: none;
+    font-size: 11.5px;
+    color: #94A3B8;
+    margin-top: 5px;
+  }
+  body.mode-quiz .quiz-hint { display: block; }
+  body.mode-quiz .cue-card.revealed .quiz-hint { display: none; }
+
+  .full-script b { color: #B45309; background: #FEF3C7; padding: 0 3px; border-radius: 4px; }
+  .full-script .act { color: #EA580C; font-weight: 800; }
+
+  /* Right Hook / Click Summary Column */
+  .hook-col {
+    background: #FAF8F5;
+    border: 1px solid #E7E0D6;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .click-count {
+    font-weight: 900;
+    color: #9A3412;
+    font-size: 12.5px;
+  }
+  .next-hook {
+    color: #475569;
+    font-weight: 600;
+  }
+  .handoff-banner {
+    background: linear-gradient(90deg, #7C2D12, #B45309);
+    color: #FFFBEB;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 13.5px;
+    text-align: center;
+    letter-spacing: 0.3px;
+  }
+
+  /* Q&A Section */
+  .qa-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .qa-card {
+    background: #fff;
+    border: 1px solid #CBD5E1;
+    border-left: 6px solid #0F172A;
+    border-radius: 12px;
+    padding: 11px 14px;
+  }
+  .qa-q { font-weight: 800; font-size: 13.5px; color: #9A3412; margin-bottom: 5px; }
+  .qa-a { font-size: 13.5px; color: #1E293B; }
+
+  @media (max-width: 780px) {
+    .cue-card { grid-template-columns: 1fr; gap: 8px; }
+    .meta-col { flex-direction: row; align-items: center; justify-content: space-between; border-right: none; border-bottom: 1px dashed #E2E8F0; padding-bottom: 6px; padding-right: 0; }
+    .qa-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Ultra-Compact 1-Page A4 Cheat-Sheet Print Mode! */
+  @media print {
+    @page { size: A4 portrait; margin: 7mm; }
+    body { background: #fff; padding: 0; font-size: 10pt; }
+    .topbar, .quiz-hint { display: none !important; }
+    .container { max-width: 100%; margin: 0; padding: 0; }
+    .acer-tip { padding: 5px 10px; margin-bottom: 6px; font-size: 9pt; }
+    .stage-bar { margin: 6px 0 4px; padding: 4px 10px; font-size: 9.5pt; background: #1E293B !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .timeline { gap: 4px; }
+    .cue-card {
+      padding: 5px 9px;
+      gap: 8px;
+      grid-template-columns: 88px 1fr 135px;
+      box-shadow: none;
+      border: 1px solid #CBD5E1;
+      border-left-width: 5px;
+      page-break-inside: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .p-num { font-size: 13pt; }
+    .slide-sub { font-size: 8.5pt; margin-bottom: 2px; }
+    .anchor-pill { font-size: 9.5pt; padding: 2px 7px; border-radius: 6px; }
+    .click-chip, .laser-chip { font-size: 8pt; padding: 1px 6px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .hook-col { padding: 4px 7px; font-size: 8pt; }
+    .handoff-banner { padding: 4px 8px; font-size: 9pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body.mode-glance .full-script { display: none !important; }
+  }
+</style>
+</head>
+<body class="mode-glance">
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">⚡ V12 奪高分記憶錨點 ＆ 上台掌心小抄</div>
+    <div class="controls">
+      <div class="btn-grp" id="modeGrp">
+        <button class="active" onclick="setMode('glance', this)">⚡ 上台極簡小抄 (0.3秒瞄一眼)</button>
+        <button onclick="setMode('memorize', this)">🧠 背稿對照模式 (含精簡台詞)</button>
+        <button onclick="setMode('quiz', this)">🎯 遮字自測抽考</button>
+      </div>
+      <div class="btn-grp" id="roleGrp">
+        <button class="active" onclick="setRole('all', this)">雙人全覽</button>
+        <button onclick="setRole('sunny', this)">只看美云</button>
+        <button onclick="setRole('leo', this)">只看令淳</button>
+      </div>
+      <div class="timer-box">
+        <span class="timer-val" id="timerDisp">00:00</span>
+        <button class="t-btn" id="timerBtn" onclick="toggleTimer()">▶ 計時</button>
+        <button class="t-btn" onclick="resetTimer()">↺</button>
+      </div>
+      <button class="print-btn" onclick="window.print()">🖨️ 印成 A4 掌心卡</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="acer-tip">
+    <div>
+      <strong>🖊️ Acer PresenterPro 雙人筆法：</strong>
+      投影布幕直接按<strong>「實體紅光雷射」</strong>（若是液晶電視牆則開 App 數位游標）；本簡報影片已設好順序，按簡報筆<strong>「下一頁鍵 ▾」就能直接出字卡＆播影片</strong>！全場只需在 <strong>P07 播完</strong> 與 <strong>P16 講完</strong> 遞筆兩次！
+    </div>
+    <div class="legend">
+      <span class="lg-pill role-sunny">橘色＝美云 (P01-07, P17-18)</span>
+      <span class="lg-pill role-leo">藍色＝令淳 (P08-16, P18)</span>
+      <span class="lg-pill role-vid">綠色＝自動旁白影片 (免說話)</span>
+    </div>
+  </div>
+
+  <div class="timeline" id="timelineRoot"></div>
+
+  <div class="stage-bar" style="margin-top:24px;">
+    <span>🛡️ 會後口頭 Q&amp;A 秒答小抄（簡報精簡至 18 頁，停在 P18 畫面直接自信口頭秒答！）</span>
+    <span style="font-size:12px;font-weight:600;color:#CBD5E1;">被問到時：先講第一句結論、再補關鍵數據，印象分直接拉滿！</span>
+  </div>
+  <div class="qa-grid" id="qaRoot"></div>
+</div>
+
+<script>
+const CARDS = [
+  {
+    stage: "【開場＋第一階段】美云 Sunny 主講（0:00 → 3:38｜手持 Acer 簡報筆開場）",
+    p: "P01", role: "sunny", who: "美云 開場", sec: "25s (0:25)",
+    sub: "封面總覽：進頁先亮【報告人】➔ 按筆 1 下亮右側【179萬／4個月／91%】！",
+    clicks: "翻頁筆：中間按 1 下亮右區 ➔ 講完換頁", hook: "➔ 拋出為什麼信越寄越被淹沒",
+    flow: [
+      { t: "pill", html: "經營Team 美云＋令淳" },
+      { t: "click", html: "▾ 按筆亮右成果區" },
+      { t: "pill", html: "零預算 × <span class='hl'>4個月</span> × <span class='hl'>55次</span>改版" },
+      { t: "pill", html: "<span class='hl'>13單位</span> · 省<span class='hl'>179萬</span> · <span class='hl'>91%</span>滿意" },
+      { t: "pill", html: "分三階段報告" }
+    ],
+    script: "各位委員好！我們是經營 Team 美云與令淳，今天報告「YouBike 採購雲端佈告欄」。<span class='act'>【按筆亮右區】</span>平台在<b>零預算</b>下運作滿 <b>4 個月</b>、改版 <b>55 次</b>，全公司 <b>13 個單位</b>使用，省下約 <b>179 萬</b>外包費並獲 <b>91% 滿意度</b>。以下分痛點改變、技術資安與長期價值三階段報告！"
+  },
+  {
+    p: "P02", role: "sunny", who: "美云", sec: "13s (0:38)",
+    sub: "STAGE 01 蘋果破題頁（問完微笑停頓 2 秒！）",
+    clicks: "翻頁筆：停頓 2 秒按 1 下換頁", hook: "➔ 接過去 vs 現在左右對比",
+    flow: [
+      { t: "pill", html: "廠商異動怕漏接 ➔ 猛寄信傳 LINE" },
+      { t: "pill", html: "❓ 為什麼信越寄，<span class='hl'>急件越被淹沒</span>？" },
+      { t: "laser", html: "⏸ 微笑停頓 2 秒" }
+    ],
+    script: "先請委員思考一個現場兩難：過去廠商一有交期異動，採購怕大家漏接就立刻寄信、傳 LINE；但<b>為什麼信寄得越勤，真正重要的急件反而越容易被淹沒？</b>（停頓 2 秒按下一頁）"
+  },
+  {
+    p: "P03", role: "sunny", who: "美云", sec: "26s (1:04)",
+    sub: "大方向 ①｜作業流程轉型（左：過去痛點 ➔ 右：現在雲端）",
+    clicks: "翻頁筆：中間按 1 下出右卡", hook: "➔ 接放大實機畫面 3 亮點",
+    flow: [
+      { t: "laser", html: "🔴 雷射指左" },
+      { t: "pill", html: "過去：排版催看 <span class='hl'>2.5hr</span> · 翻信 <span class='hl'>10分鐘</span>" },
+      { t: "click", html: "▾ 按下一頁出右卡" },
+      { t: "pill", html: "現在：減信 <span class='hl'>80%</span> · <span class='hl'>15分鐘</span>定稿 · 年省 <span class='hl'>520hr</span>" }
+    ],
+    script: "【指左】過去採購每週花 <b>2.5 小時</b>寄信催看，外場查料號也要翻信 <b>10 分鐘</b>。<span class='act'>【按筆出右卡】</span>現在集中定時發布，零散信大減 <b>80%</b>！採購 <b>15 分鐘</b>定稿推播，一年為全區省下 <b>520 小時</b>！"
+  },
+  {
+    p: "P04", role: "sunny", who: "美云", sec: "26s (1:30)",
+    sub: "大方向 ②｜實機特寫（★ 左邊截圖標註＋右邊字卡「雙向同步高亮」！）",
+    clicks: "翻頁筆：中間按 2 下出第2、3卡", hook: "➔ 接右上角公報與規範專區",
+    flow: [
+      { t: "pill", html: "① <span class='hl'>10秒</span>螢光快搜" },
+      { t: "click", html: "▾ 按筆" },
+      { t: "pill", html: "② 改錯 <span class='hl'>1秒</span>全台同步 (免重寄信)" },
+      { t: "click", html: "▾ 按筆" },
+      { t: "pill", html: "③ 完讀<span class='hl'>金徽章</span> (回查零跳窗)" }
+    ],
+    script: "看放大實機畫面，三個最有感設計：第一，輸入料號 <b>10 秒快搜</b>，黃橘螢光標亮；<span class='act'>【按筆】</span>第二，臨時改交期，後台修改 <b>1 秒全台同步</b>，免重寄更正信；<span class='act'>【按筆】</span>第三，打卡點亮<b>金徽章</b>，回查絕不跳窗打擾！"
+  },
+  {
+    p: "P05", role: "sunny", who: "美云", sec: "24s (1:54)",
+    sub: "大方向 ③｜公報與規範專區（★ 左邊抽屜標註＋右邊字卡「雙向同步高亮」！）",
+    clicks: "翻頁筆：中間按 2 下出第2、3卡", hook: "➔ 接 4 個月數據與主動文化",
+    flow: [
+      { t: "laser", html: "🔴 指四大分類" },
+      { t: "pill", html: "① 公報／辦法／規範／表單 <span class='hl'>4大類</span>" },
+      { t: "click", html: "▾ 按筆" },
+      { t: "pill", html: "② <span class='hl'>13單位</span>永遠下載最新版" },
+      { t: "click", html: "▾ 按筆" },
+      { t: "pill", html: "③ 自動統計下載數" }
+    ],
+    script: "右上角新增常駐「<b>公報與規範專區</b>」，集中公報、辦法、規範與表單四大類。<span class='act'>【按筆】</span>後台一鍵換版，全公司 <b>13 個單位</b>永遠下載最新版，不再填錯舊單；<span class='act'>【按筆】</span>並能即時統計下載次數。"
+  },
+  {
+    p: "P06", role: "sunny", who: "美云", sec: "26s (2:20)",
+    sub: "大方向 ④｜運作 4 個月實績與「主動關注」文化改變",
+    clicks: "翻頁筆：中間按 1 下出右卡", hook: "➔ 接採購篇 6 個生活實例女聲短片",
+    flow: [
+      { t: "pill", html: "<span class='hl'>184人次</span>完讀 · <span class='hl'>87.5%</span>必看 · <span class='hl'>91%</span>滿意(6處滿分)" },
+      { t: "click", html: "▾ 按筆出右卡" },
+      { t: "pill", html: "✨ 晚發佈<span class='hl'>各區主動來問</span>（被動催讀➔主動關注）" }
+    ],
+    script: "運作 4 個月累積 <b>184 人次</b>完讀，<b>87.5%</b> 每期必看、滿意度 <b>91%</b>，六大營運處給滿分！<span class='act'>【按筆】</span>最棒的是以前要追著催看，現在晚一點發佈<b>各區反而主動來問</b>，成功從「被動催讀」轉為「主動關注」文化！"
+  },
+  {
+    p: "P07", role: "sunny", video: 1, who: "美云 ➔ 遞筆令淳", sec: "78s (3:38)",
+    sub: "🎬 短片 1：6 個現場生活實例故事（66 秒女聲一鏡到底：塞爆信箱／唯一書報架／時刻表秒查／航班表同步／收件蓋章／主動關心）",
+    clicks: "翻頁筆：講完引言按 1 下播片 ➔ 播畢按 1 下換頁遞筆", hook: "🤝 遞交簡報筆給令淳！",
+    flow: [
+      { t: "pill", html: "引言6秒：6個現場生活實例看第一線改變" },
+      { t: "vidclick", html: "▾ 按筆播片 (66秒女聲實例故事·喝水微笑)" },
+      { t: "pill", html: "播畢交棒：跨網域與資安 ➔ 請令淳報告！" }
+    ],
+    script: "【引言】接下來透過 6 個生動的現場生活實例短片，帶委員看採購與全台第一線每天發生的真實改變！<span class='act'>【按筆播片，播片免說話】</span>……【播畢交棒】以上是現場成效；至於零預算如何突破跨網域與資安難題，請令淳向委員報告！（按下一頁並把簡報筆遞給令淳）",
+    handoffAfter: "🤝 【交棒點 1（3:38）】美云按出 P08 畫面並把 Acer 簡報筆交給令淳（令淳一口氣主講 P08 ～ P16）"
+  },
+  {
+    stage: "【第二階段＋財務算式】令淳 Leo 主講（3:38 → 7:50｜手持 Acer 簡報筆）",
+    p: "P08", role: "leo", who: "令淳 接棒", sec: "13s (3:51)",
+    sub: "STAGE 02 蘋果破題頁：一句話講出技術核心",
+    clicks: "翻頁筆：唸完金句按 1 下換頁", hook: "➔ 接 55 次敏捷共創與跨網域",
+    flow: [
+      { t: "pill", html: "謝謝美云！說明技術與資安" },
+      { t: "pill", html: "核心：<span class='hl'>不讓網域成障礙</span>，不讓人事異動斷管理" }
+    ],
+    script: "謝謝美云！第二階段說明技術與資安實作。核心目標只有一句話：「<b>不讓網域成為資訊流通的障礙，也不讓人員異動成為管理中斷的原因。</b>」"
+  },
+  {
+    p: "P09", role: "leo", who: "令淳", sec: "27s (4:18)",
+    sub: "大方向 ①｜55 次敏捷共創 × 跨網域人員無縫接軌",
+    clicks: "翻頁筆：中間按 1 下出右卡", hook: "➔ 接入口三道生活化資安門禁",
+    flow: [
+      { t: "pill", html: "左：共創 <span class='hl'>55次</span> (0.5行高/全形空白鈕當週上線)" },
+      { t: "click", html: "▾ 按筆出右卡" },
+      { t: "pill", html: "右：集團<span class='hl'>三網域</span>通行 · 離職<span class='hl'>一鍵停權清名單</span>" }
+    ],
+    script: "【指左】4 個月我們與採購共創改版 <b>55 次</b>，像 0.5 倍行高與一鍵全形空白按鈕最快當週上線，省下外包修改費。<span class='act'>【按筆】</span>同時支援<b>集團三網域</b>登入；人員離職<b>一鍵移除即停權</b>，並同步清出通知名單！"
+  },
+  {
+    p: "P10", role: "leo", who: "令淳", sec: "28s (4:46)",
+    sub: "大方向 ②｜網域資安防線 (1/2)：三道生活化門禁比喻",
+    clicks: "翻頁筆：中間按 2 下出第2、3關", hook: "➔ 接登入後防偷拍個人浮水印",
+    flow: [
+      { t: "pill", html: "① <span class='hl'>大樓門禁</span> (公務信箱+60人名單)" },
+      { t: "click", html: "▾ 按筆" },
+      { t: "pill", html: "② <span class='hl'>銀行金庫</span> (登入前底層零資料)" },
+      { t: "click", html: "▾ 按筆" },
+      { t: "pill", html: "③ <span class='hl'>主管保密夾</span> (無權限連標題都無)" }
+    ],
+    script: "入口設有三道防線：第一道像「<b>大樓門禁</b>」，只認公務信箱與 60 人名單；<span class='act'>【按筆】</span>第二道像「<b>銀行金庫</b>」，登入前底層零資料防偷看；<span class='act'>【按筆】</span>第三道像「<b>主管保密夾</b>」，敏感報價無權限者連標題都看不到！"
+  },
+  {
+    p: "P11", role: "leo", who: "令淳", sec: "22s (5:08)",
+    sub: "大方向 ③｜防窺浮水印特寫（進頁亮浮水印特寫 ➔ 按筆 1 下亮 0.1秒自動重生！）",
+    clicks: "翻頁筆：中間按 1 下亮右下深色卡", hook: "➔ 接後台永久禁刪與六大資安",
+    flow: [
+      { t: "laser", html: "🔴 雷射指浮水印特寫" },
+      { t: "pill", html: "滿版烙印 <span class='hl'>工號＋姓名＋信箱</span>" },
+      { t: "click", html: "▾ 按筆亮防移除卡" },
+      { t: "pill", html: "手機偷拍 <span class='hl'>100%追責</span> · 移除 <span class='hl'>0.1秒重生</span>" }
+    ],
+    script: "登入後如何防外流？請看實機畫面：全頁自動鋪滿個人<b>工號、姓名與信箱浮水印</b>；<span class='act'>【按筆亮右下卡】</span>無論截圖或手機偷拍都能 <b>100% 追查來源</b>，就算試圖移除圖層，系統 <b>0.1 秒內</b>也會自動重生！"
+  },
+  {
+    p: "P12", role: "leo", who: "令淳", sec: "22s (5:30)",
+    sub: "大方向 ④｜後端保存與稽核留痕（進頁亮上方永久禁刪 ➔ 按筆 1 下亮下方實名留痕！）",
+    clicks: "翻頁筆：中間按 1 下亮下方稽核日誌", hook: "➔ 接內建手冊與 MIS 三階段移交",
+    flow: [
+      { t: "pill", html: "上方高亮：閱讀看板＋鎖定「<span class='hl'>禁止永久刪除</span>」" },
+      { t: "click", html: "▾ 按筆亮下方日誌" },
+      { t: "pill", html: "下方高亮：發布/改錯/停權實名留痕 ➔ 落實<span class='hl'>六大資安</span>" }
+    ],
+    script: "在管理後台，除了掌握閱讀率，更在資料庫底層鎖定「<b>禁止永久刪除</b>」。<span class='act'>【按筆亮下方日誌】</span>凡是發布、改錯或停權全數實名留痕——從驗身、分級、浮水印到稽核紀錄，<b>完整落實六大資安防線</b>！"
+  },
+  {
+    p: "P13", role: "leo", who: "令淳", sec: "28s (5:58)",
+    sub: "大方向 ⑤｜杜絕無人維護 × 資訊部（MIS）三階段移交",
+    clicks: "翻頁筆：中間連按 3 下出三階段", hook: "➔ 接技術篇 6 個生活實例男聲短片",
+    flow: [
+      { t: "pill", html: "左：內建<span class='hl'>交接手冊</span>＋Excel匯出" },
+      { t: "click", html: "▾ 按筆" },
+      { t: "pill", html: "現在：雙管理員" },
+      { t: "click", html: "▾ 按筆" },
+      { t: "pill", html: "中期：進公司主機" },
+      { t: "click", html: "▾ 按筆" },
+      { t: "pill", html: "長期：串內部帳號" }
+    ],
+    script: "為杜絕「人走沒人會維護」，我們把<b>交接手冊內建在後台</b>，資料可匯出 Excel。右側規劃資訊部三階段移交：<span class='act'>【按筆】</span><b>現在</b>開放雙管理員覆核、<span class='act'>【按筆】</span><b>中期</b>遷入公司主機、<span class='act'>【按筆】</span><b>長期</b>串接內部帳號，管理永不中斷！"
+  },
+  {
+    p: "P14", role: "leo", video: 1, who: "令淳", sec: "65s (7:03)",
+    sub: "🎬 短片 2：6 個生活實例看懂背後運作（55 秒男聲一鏡到底：換樂高積木／金庫守衛／分信管家／防偽印章／退房開關／說明書工具箱）",
+    clicks: "翻頁筆：引言後按 1 下播片 ➔ 播畢按 1 下進階段三", hook: "➔ 令淳直接續講 P15-P16 財務！",
+    flow: [
+      { t: "pill", html: "引言6秒：透過 6 個生活實例看懂系統如何安全運作" },
+      { t: "vidclick", html: "▾ 按筆播片 (55秒男聲實例故事)" },
+      { t: "pill", html: "播畢轉場：進入第三階段財務與無形價值！" }
+    ],
+    script: "【引言】接下來透過 6 個生動的生活實例短片，不用懂程式，帶委員一眼看懂這套系統在背後是如何安全運作的！<span class='act'>【按筆播片，播片免說話】</span>……【播畢】了解背後的穩定與安全原理後，最後進入第三階段：平台的財務與無形價值！"
+  },
+  {
+    p: "P15", role: "leo", who: "令淳", sec: "12s (7:15)",
+    sub: "STAGE 03 蘋果破題頁：有形與無形競爭力",
+    clicks: "翻頁筆：破題後按 1 下換頁", hook: "➔ 接首年破 200 萬財務明細",
+    flow: [
+      { t: "pill", html: "有形創設備價值，<span class='hl'>無形創長期競爭力</span>" },
+      { t: "pill", html: "零預算投入 ➔ 首年破 <span class='hl'>200萬</span> 效益" }
+    ],
+    script: "<b>有形資產創造設備價值，無形資產創造長期競爭力。</b>我們以零預算投入，首年就為公司創造突破 <b>200 萬元</b>的實質營運效益！"
+  },
+  {
+    p: "P16", role: "leo", who: "令淳 ➔ 交棒美云", sec: "35s (7:50)",
+    sub: "大方向 ①｜長期財務營運效益（主動區分一次性 vs 年度效益！）",
+    clicks: "翻頁筆：中間按 3 下出右三卡 ➔ 換頁交棒美云", hook: "🤝 交棒美云壓軸三大無形價值！",
+    flow: [
+      { t: "pill", html: "外部實支 <span class='hl'>$0</span> · 首年破 <span class='hl'>200萬</span>" },
+      { t: "click", html: "▾ 按筆" },
+      { t: "pill", html: "① 一次性省建置 <span class='hl'>179萬</span> (55次改版) + 年省維護 <span class='hl'>34~54萬</span>" },
+      { t: "click", html: "▾ 按筆" },
+      { t: "pill", html: "② 年省 <span class='hl'>520hr</span> (18.2萬)" },
+      { t: "click", html: "▾ 按筆" },
+      { t: "pill", html: "③ <span class='hl'>13單位</span>同步防斷料" }
+    ],
+    script: "外部實支 <b>0 元</b>，首年效益破 <b>200 萬</b>：<span class='act'>【按筆】</span>第一，依中華軟協標準，55 次改版省下約 <b>179 萬一次性建置費</b>，每年再省 <b>34~54 萬</b>維護費；<span class='act'>【按筆】</span>第二，全區年省 <b>520 小時</b>約 <b>18.2 萬</b>；<span class='act'>【按筆】</span>第三，13 單位同步防斷料。而更珍貴的無形價值，請美云壓軸總結！",
+    handoffAfter: "🤝 【交棒點 2（7:50）】令淳幫按出 P17（或遞筆給美云），由美云壓軸總結三大無形價值！"
+  },
+  {
+    stage: "【第三階段壓軸＋溫厚結語】美云壓軸 ＆ 雙人致謝（7:50 → 9:00）",
+    p: "P17", role: "sunny", who: "美云 壓軸", sec: "35s (8:25)",
+    sub: "大方向 ②｜值得投入的三大核心無形價值（濃縮七大無形資產）",
+    clicks: "翻頁筆：中間按 2 下出核心二、三", hook: "➔ 接最後一頁結語與前台 QR Code",
+    flow: [
+      { t: "pill", html: "① <span class='hl'>技術自主與內控</span> (免廠商綁架·100%留痕)" },
+      { t: "click", html: "▾ 按筆" },
+      { t: "pill", html: "② <span class='hl'>跨區同步與透明</span> (13單位全民檢視·改錯1秒)" },
+      { t: "click", html: "▾ 按筆" },
+      { t: "pill", html: "③ <span class='hl'>知識資產與文化</span> ➔ 升級為<span class='hl'>公司數位資產</span>！" }
+    ],
+    script: "謝謝令淳！請委員記住三大無形資產：第一，<b>技術自主與內控</b>，不受外包牽制、100%留痕；<span class='act'>【按筆】</span>第二，<b>跨區同步與透明</b>，13 單位全民檢視、改錯 1 秒同步；<span class='act'>【按筆】</span>第三，<b>知識資產與文化</b>，公報手冊永久留存——<b>把週報工具真正升級為公司的數位資產！</b>"
+  },
+  {
+    p: "P18", role: "both", who: "令淳 ➔ 美云結尾", sec: "35s (9:00)",
+    sub: "壓軸結語（全簡報共 18 頁收尾：進頁先高亮右邊 QR Code ➔ 按筆 1 下切高亮左邊美云結語框！）",
+    clicks: "翻頁筆：令淳講完按 1 下亮左邊結語框", hook: "🎉 完美停在 9分00秒黃金高分帶！",
+    flow: [
+      { t: "laser", html: "🔴 右側 QR Code 自動高亮" },
+      { t: "pill", html: "令淳：可<span class='hl'>零成本複製他部門</span>＋掃描體驗前台" },
+      { t: "click", html: "▾ 按筆切左結語框高亮" },
+      { t: "pill", html: "美云（放慢溫厚）：解決痛點初心 · 點燃自主改善起點 · 致謝鞠躬！" }
+    ],
+    script: "【令淳】這套免預算底座未來更能<b>零成本複製到其他部門</b>；右側附上<b>系統前台 QR Code</b>，歡迎委員掃描體驗。<span class='act'>【按筆切左邊結語框高亮】</span><br>【美云｜放慢溫厚】誠摯感謝委員撥冗聆聽。我們從解決現場痛點的初心把平台做起來，委員今天的指教更是團隊持續自主改善的起點。以上報告，謝謝各位委員！"
+  }
+];
+
+const QAS = [
+  { q: "Q1｜稽核與人事：後台怎麼知道誰改過資料？離職怎麼管？", a: "【令淳口頭答】內建全員實名操作日誌，雲端資料庫底層鎖定「永久禁刪」；離職一鍵移除即同步停權並清出通知名單。" },
+  { q: "Q2｜雲端費用：免費雲端以後流量爆掉會不會突然要付大錢？", a: "【令淳口頭答】實測 60 人月用量僅佔 Google 免費額度不到 2%，且未綁扣款信用卡（強制鎖定 $0）；未來亦可一鍵匯出遷入公司機房。" },
+  { q: "Q3｜開發工時：改了 55 次會不會佔掉很多上班時間、排擠本業？", a: "【令淳口頭答】採積木式模組架構＋AI 輔助工程，單次微調僅需空檔 0.5～2 小時，做完立刻幫全公司年省 520 小時重工，投報率超過 10 倍！" },
+  { q: "Q4｜財務核算：會計問 179 萬跟 200 萬怎麼算的？有無重複？", a: "【令淳口頭答】嚴格區分：179 萬是依中華軟協 8.5 人月核算的「一次性建置節省」；每年另持續省 34~54 萬維護費＋520 小時(18.2萬)人力。" },
+  { q: "Q5｜外場體驗：外場用手機看好操作嗎？會一直跳視窗打擾嗎？", a: "【美云口頭答】手機看長表格可一鍵全螢幕放大、右上角直接下最新表單；完讀打卡點亮金徽章後回查絕不跳窗，六大營運處都給滿分！" },
+  { q: "Q6｜推廣與移交：能推廣他部門嗎？MIS 接手會不會變黑盒子？", a: "【令淳口頭答】採國際標準 HTML/JS 語法零黑盒，後台內建 6 大資料表交接手冊，隨時可開雙管理員覆核，也能零成本複製給其他部門使用！" }
+];
+
+function render() {
+  const root = document.getElementById('timelineRoot');
+  let html = '';
+  for (const c of CARDS) {
+    if (c.stage) {
+      html += `<div class="stage-bar" data-stage-role="${c.p==='P08'?'leo':'sunny'}"><span>${c.stage}</span></div>`;
+    }
+    const roleCls = c.video ? 'role-vid' : (c.role==='sunny' ? 'role-sunny' : (c.role==='leo' ? 'role-leo' : 'role-both'));
+    const pills = c.flow.map(f => {
+      if (f.t === 'click') return `<span class="click-chip">${f.html}</span>`;
+      if (f.t === 'vidclick') return `<span class="click-chip vid-chip">${f.html}</span>`;
+      if (f.t === 'laser') return `<span class="laser-chip">${f.html}</span>`;
+      return `<span class="anchor-pill">${f.html}</span>`;
+    }).join('');
+    html += `
+      <div class="cue-card" data-role="${c.role}" data-video="${c.video||0}" onclick="this.classList.toggle('revealed')">
+        <div class="meta-col">
+          <span class="p-num">${c.p}</span>
+          <span class="role-tag ${roleCls}">${c.who}</span>
+          <span class="time-str">⏱ ${c.sec}</span>
+        </div>
+        <div class="anchor-col">
+          <div class="slide-sub">${c.sub}</div>
+          <div class="anchors-flow">${pills}</div>
+          <div class="quiz-hint">👆 點擊卡片展開／收合口語台詞自測</div>
+          <div class="full-script">${c.script}</div>
+        </div>
+        <div class="hook-col">
+          <div class="click-count">${c.clicks}</div>
+          <div class="next-hook">${c.hook}</div>
+        </div>
+      </div>`;
+    if (c.handoffAfter) {
+      html += `<div class="handoff-banner">${c.handoffAfter}</div>`;
+    }
+  }
+  root.innerHTML = html;
+
+  document.getElementById('qaRoot').innerHTML = QAS.map(x => `
+    <div class="qa-card">
+      <div class="qa-q">${x.q}</div>
+      <div class="qa-a">${x.a}</div>
+    </div>
+  `).join('');
+}
+
+function setMode(m, btn) {
+  document.body.className = 'mode-' + m;
+  document.querySelectorAll('#modeGrp button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.cue-card').forEach(c => c.classList.remove('revealed'));
+}
+
+function setRole(r, btn) {
+  document.querySelectorAll('#roleGrp button').forEach(b => b.classList.remove('active', 'active-leo'));
+  btn.classList.add(r === 'leo' ? 'active-leo' : 'active');
+  document.querySelectorAll('.cue-card').forEach(c => {
+    const cr = c.getAttribute('data-role');
+    c.style.display = (r === 'all' || cr === r || cr === 'both') ? '' : 'none';
+  });
+  document.querySelectorAll('.handoff-banner, .stage-bar[data-stage-role]').forEach(el => {
+    el.style.display = (r === 'all') ? '' : 'none';
+  });
+}
+
+let tSec = 0, tInt = null;
+function updTimer() {
+  const m = String(Math.floor(tSec / 60)).padStart(2, '0');
+  const s = String(tSec % 60).padStart(2, '0');
+  const el = document.getElementById('timerDisp');
+  el.textContent = `${m}:${s}`;
+  el.className = 'timer-val' + (tSec >= 570 ? ' danger' : (tSec >= 510 ? ' warn' : ''));
+}
+function toggleTimer() {
+  const btn = document.getElementById('timerBtn');
+  if (tInt) { clearInterval(tInt); tInt = null; btn.textContent = '▶ 繼續'; }
+  else { tInt = setInterval(() => { tSec++; updTimer(); }, 1000); btn.textContent = '⏸ 暫停'; }
+}
+function resetTimer() {
+  if (tInt) { clearInterval(tInt); tInt = null; }
+  tSec = 0; updTimer();
+  document.getElementById('timerBtn').textContent = '▶ 計時';
+}
+
+render();
+</script>
+</body>
+</html>
