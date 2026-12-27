@@ -609,6 +609,7 @@ async function renderWelcomeDashboard() {
 async function init(){
   S.tpls=await DS.getTpls();
   S.keywords=await DS.getKeywords();
+  syncAdminCategoryHints();
     S.admins=await DS.getAdmins();
   S.whitelist=await DS.getWhitelist();
   S.mailGroups=await DS.getMailGroups();
@@ -704,6 +705,81 @@ function handleAdminSearch() {
   if (clearBtn) clearBtn.classList.toggle('hidden', !adminSearchQuery);
   renderSB();
 }
+
+function syncAdminCategoryHints() {
+  if (!window.CatHints) return;
+  if (Array.isArray(S.keywords) && S.keywords.length > 0) {
+    CatHints.setCategories(S.keywords);
+  }
+  CatHints.enhanceSelectOptions(document.getElementById('admin-search-parent'));
+}
+
+(function initAdminCatHints() {
+  if (!window.CatHints) return;
+  CatHints.enhanceSelectOptions(document.getElementById('admin-search-parent'));
+  CatHints.configure({
+    onCategorySelect({ category, ctx }) {
+      const mode = ctx && ctx.mode;
+      if (mode === 'admin-section' && typeof ctx.sectionIndex === 'number' && S.cur && S.cur.sections && S.cur.sections[ctx.sectionIndex]) {
+        sTitleSel(ctx.sectionIndex, category);
+        toast(`已切換段落分類為「${category}」`, 'ok');
+        return;
+      }
+      const sp = document.getElementById('admin-search-parent');
+      if (sp) {
+        sp.value = category;
+        handleAdminSearch();
+        toast(`已篩選分類「${category}」`, 'in');
+      }
+    },
+    onKeywordClick({ keyword, category, ctx }) {
+      const mode = ctx && ctx.mode;
+      if (mode === 'admin-section' && typeof ctx.sectionIndex === 'number' && S.cur && S.cur.sections && S.cur.sections[ctx.sectionIndex]) {
+        const si = ctx.sectionIndex;
+        const sec = S.cur.sections[si];
+        const catChanged = category && sec.title !== category;
+        if (catChanged) {
+          sec.title = category;
+          const tpl = (S.tpls || []).find(tp => tp.t === category);
+          if (tpl) sec.icon = tpl.i;
+        }
+        sec.subtitle = keyword;
+        S.dirty = true;
+        if (catChanged) {
+          renderSecs();
+        } else {
+          const subInp = document.getElementById(`sec-sub-${si}`);
+          if (subInp) subInp.value = keyword;
+          const hintBtn = document.getElementById(`sec-hint-btn-${si}`);
+          if (hintBtn) hintBtn.dataset.catSub = keyword;
+        }
+        toast(`已帶入子標題「${keyword}」✓`, 'ok');
+        return;
+      }
+      if (mode === 'admin-modal') {
+        const tpl = (S.tpls || []).find(tp => tp.t === category);
+        if (tpl) {
+          addTpl(tpl.id);
+          const newIdx = (S.cur && S.cur.sections) ? S.cur.sections.length - 1 : -1;
+          if (newIdx >= 0) {
+            S.cur.sections[newIdx].subtitle = keyword;
+            renderSecs();
+            toast(`已新增「${category}」並帶入子標題「${keyword}」✓`, 'ok');
+          }
+        }
+        return;
+      }
+      const sp = document.getElementById('admin-search-parent');
+      const kw = document.getElementById('admin-search-keyword');
+      const sm = document.getElementById('admin-search-month');
+      if (sp && category) sp.value = category;
+      if (kw) kw.value = keyword;
+      if (sm && sm.value) sm.value = '';
+      handleAdminSearch();
+      toast(`已篩選「${category} › ${keyword}」`, 'in');
+    }
+  });
+})();
 
 function renderSB() {
   const c = document.getElementById('sbm');
@@ -2000,10 +2076,18 @@ return`<div class="p-5 hover:bg-slate-50/40 transition-colors border-t border-sl
   <svg id="sec-col-icon-${si}" class="w-4 h-4 transition-transform duration-200" style="${isCol ? 'transform:rotate(-90deg)' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/></svg>
 </button>
 <select class="form-input csel w-16 text-center text-lg py-1" onchange="uSec(${si},'icon',this.value)">${ICONS.map(ic=>`<option ${sec.icon===ic?'selected':''} value="${ic}">${ic}</option>`).join('')}</select>
-<select class="form-input csel flex-1 font-semibold py-1 max-w-[200px]" onchange="sTitleSel(${si},this.value)">${S.keywords.map(c=>`<option value="${c.name}" ${sec.title===c.name?'selected':''}>${c.name}</option>`).join('')}<option value="__c__" ${isCust?'selected':''}>自訂...</option></select>
-<div class="flex-1 relative ml-1">
+<select class="form-input csel flex-1 font-semibold py-1 max-w-[200px]" onchange="sTitleSel(${si},this.value)">${S.keywords.map(c=>{const kList=(c.keywords||[]).filter(k=>k.isActive!==false).map(k=>k.text).join('、');return`<option value="${xe(c.name)}" title="${xe(kList ? c.name + '：' + kList : c.name)}" ${sec.title===c.name?'selected':''}>${xe(c.name)}</option>`;}).join('')}<option value="__c__" ${isCust?'selected':''}>自訂...</option></select>
+<button type="button" id="sec-hint-btn-${si}" data-cat-title="${xe(sec.title||'')}" data-cat-sub="${xe(sec.subtitle||'')}"
+  onmouseenter="window.CatHints && CatHints.scheduleTipOpen(this, this.dataset.catTitle, { mode: 'admin-section', sectionIndex: ${si}, activeSubtitle: this.dataset.catSub })"
+  onmouseleave="window.CatHints && CatHints.scheduleTipClose()"
+  onclick="event.stopPropagation(); window.CatHints && (CatHints.findCategory(this.dataset.catTitle) ? CatHints.toggleTip(this, this.dataset.catTitle, { mode: 'admin-section', sectionIndex: ${si}, activeSubtitle: this.dataset.catSub }) : CatHints.toggleGuide(this, { mode: 'admin-section', sectionIndex: ${si}, selected: '' }))"
+  class="cat-hint-icon-btn w-6 h-6 rounded-full flex items-center justify-center text-indigo-500 hover:text-indigo-700 hover:bg-indigo-50 border border-transparent hover:border-indigo-200 transition-all flex-shrink-0 cursor-pointer"
+  title="查看此分類涵蓋項目（點擊項目可一鍵帶入子標題）">
+  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+</button>
+<div class="flex-1 relative">
   ${dlHTML}
-  <input list="dl-${si}" class="form-input text-sm py-1 font-medium text-slate-700 w-full" value="${xe(sec.subtitle||'')}" placeholder="請選擇或輸入子標題關鍵字..." onchange="uSec(${si},'subtitle',this.value)" ${isCust ? 'disabled' : ''}>
+  <input id="sec-sub-${si}" list="dl-${si}" class="form-input text-sm py-1 font-medium text-slate-700 w-full" value="${xe(sec.subtitle||'')}" placeholder="請選擇或輸入子標題關鍵字（點左側 ⓘ 快速帶入）..." onchange="uSec(${si},'subtitle',this.value);const hb=document.getElementById('sec-hint-btn-${si}');if(hb)hb.dataset.catSub=this.value;" ${isCust ? 'disabled' : ''}>
 </div>
 <span class="text-xs text-slate-400 font-medium ml-2">${NUMS[si]||si+1}、</span>
 <button onclick="mvUp(${si})" class="bic" title="上移"><svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg></button>
@@ -2102,7 +2186,7 @@ function bldItems(sec,si){
   } else {
     S.cur.authorizedEmails = [];
   }
-}async function saveDraft(){if(!S.cur)return;syncAllEditorsToState();fc();const isPublished=S.cur.status==='published';const nextStatus=isPublished?'published':'draft';const btn=document.getElementById('btn-dft');if(btn)btn.disabled=true;try{await DS.save(S.cur.id,{...S.cur,status:nextStatus,feedbackLog:S.fbs});S.cur.status=nextStatus;S.dirty=false;const sb=document.getElementById('tb-status');if(isPublished){sb.className='bdg-pub';sb.textContent='已發布';await DS.addAuditLog(S.cur.id,'管理員修改了已發布週報內容並同步更新前台（未重發郵件）。');toast('已儲存修改並同步更新前台 ✓（未重發郵件）','ok');renderAuditLogs(S.cur.id);}else{sb.className='bdg-dft';sb.textContent='草稿';toast('草稿已儲存 ✓','ok');}updateSaveBtnUI(nextStatus);S.mmap=await DS.getMonths();renderSB();renderWelcomeDashboard();}catch(e){toast('儲存失敗：'+e.message,'er');}finally{if(btn)btn.disabled=false;}}async function cloneBulletin(){if(!S.cur)return;const c=JSON.parse(JSON.stringify(S.cur));const now=new Date();c.id=`${now.getFullYear()}-W${wk(now)}-copy`;c.status='draft';c.version=1;c.isPinned=false;S.cur=c;S.fbs=[];S.dirty=true;renderEd();toast(`已複製為新草稿：${c.id}`,'in');}async function delBulletin(){if(!S.cur)return;if(!confirm(`確定刪除「${S.cur.id}」？`))return;try{await DS.del(S.cur.id);S.cur=null;S.dirty=false;document.getElementById('es').classList.remove('hidden');document.getElementById('bf').classList.add('hidden');document.getElementById('tb-acts').classList.add('hidden');document.getElementById('tb-title').textContent='請選擇或新增週報';document.getElementById('tb-status').classList.add('hidden');S.mmap=await DS.getMonths();renderSB();renderWelcomeDashboard();toast('週報已刪除','ok');}catch(e){toast('刪除失敗：'+e.message,'er');}}function showModal(){document.getElementById('sm').classList.remove('hidden');document.getElementById('tl').innerHTML=S.tpls.map(t=>`<button onclick="addTpl('${t.id}')" class="w-full text-left px-4 py-2.5 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50 transition-all flex items-center gap-3 text-sm mb-1.5"><span class="text-xl">${t.i}</span><span class="font-medium text-slate-700">${t.t}</span></button>`).join('');}function hideModal(){document.getElementById('sm').classList.add('hidden');}function addTpl(tid){
+}async function saveDraft(){if(!S.cur)return;syncAllEditorsToState();fc();const isPublished=S.cur.status==='published';const nextStatus=isPublished?'published':'draft';const btn=document.getElementById('btn-dft');if(btn)btn.disabled=true;try{await DS.save(S.cur.id,{...S.cur,status:nextStatus,feedbackLog:S.fbs});S.cur.status=nextStatus;S.dirty=false;const sb=document.getElementById('tb-status');if(isPublished){sb.className='bdg-pub';sb.textContent='已發布';await DS.addAuditLog(S.cur.id,'管理員修改了已發布週報內容並同步更新前台（未重發郵件）。');toast('已儲存修改並同步更新前台 ✓（未重發郵件）','ok');renderAuditLogs(S.cur.id);}else{sb.className='bdg-dft';sb.textContent='草稿';toast('草稿已儲存 ✓','ok');}updateSaveBtnUI(nextStatus);S.mmap=await DS.getMonths();renderSB();renderWelcomeDashboard();}catch(e){toast('儲存失敗：'+e.message,'er');}finally{if(btn)btn.disabled=false;}}async function cloneBulletin(){if(!S.cur)return;const c=JSON.parse(JSON.stringify(S.cur));const now=new Date();c.id=`${now.getFullYear()}-W${wk(now)}-copy`;c.status='draft';c.version=1;c.isPinned=false;S.cur=c;S.fbs=[];S.dirty=true;renderEd();toast(`已複製為新草稿：${c.id}`,'in');}async function delBulletin(){if(!S.cur)return;if(!confirm(`確定刪除「${S.cur.id}」？`))return;try{await DS.del(S.cur.id);S.cur=null;S.dirty=false;document.getElementById('es').classList.remove('hidden');document.getElementById('bf').classList.add('hidden');document.getElementById('tb-acts').classList.add('hidden');document.getElementById('tb-title').textContent='請選擇或新增週報';document.getElementById('tb-status').classList.add('hidden');S.mmap=await DS.getMonths();renderSB();renderWelcomeDashboard();toast('週報已刪除','ok');}catch(e){toast('刪除失敗：'+e.message,'er');}}function showModal(){document.getElementById('sm').classList.remove('hidden');document.getElementById('tl').innerHTML=S.tpls.map(t=>{const catInfo=window.CatHints?CatHints.findCategory(t.t):null;const kwCount=catInfo?catInfo.keywords.length:0;const preview=window.CatHints?CatHints.getPreviewSummary(t.t,5):'';return`<div class="group flex items-center gap-1.5 mb-1.5"><button type="button" onclick="addTpl('${t.id}')" class="flex-1 min-w-0 text-left px-3.5 py-2 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/60 transition-all flex items-center gap-3 cursor-pointer"><span class="text-xl flex-shrink-0">${t.i}</span><div class="min-w-0 flex-1"><div class="flex items-center gap-1.5"><span class="font-semibold text-sm text-slate-700 group-hover:text-indigo-800 truncate">${xe(t.t)}</span>${kwCount?`<span class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-500 flex-shrink-0">${kwCount} 項</span>`:''}</div>${preview?`<div class="text-[11px] text-slate-400 truncate mt-0.5">${xe(preview)}</div>`:''}</div></button>${kwCount?`<button type="button" data-cat-title="${xe(t.t)}" onmouseenter="window.CatHints && CatHints.scheduleTipOpen(this, this.dataset.catTitle, { mode: 'admin-modal' })" onmouseleave="window.CatHints && CatHints.scheduleTipClose()" onclick="event.stopPropagation(); window.CatHints && CatHints.toggleTip(this, this.dataset.catTitle, { mode: 'admin-modal' })" class="cat-hint-icon-btn w-8 h-8 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-slate-400 hover:text-indigo-600 flex items-center justify-center flex-shrink-0 transition-all cursor-pointer" title="查看「${xe(t.t)}」全部涵蓋項目（點擊項目直接新增並帶入子標題）"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></button>`:''}</div>`;}).join('');}function hideModal(){if(window.CatHints)CatHints.closeAll();document.getElementById('sm').classList.add('hidden');}function addTpl(tid){if(window.CatHints)CatHints.closeAll();
   const t=S.tpls.find(tp=>tp.id===tid);
   if(!t)return;
   const i=(S.cur.sections||[]).length;
@@ -2772,6 +2856,7 @@ async function saveKMDb() {
   try {
     await DS.saveKeywords(tempKw);
     S.keywords = JSON.parse(JSON.stringify(tempKw));
+    syncAdminCategoryHints();
     kmDirty = false;
     updateKMDirtyUI();
     toast('關鍵字資料庫已更新並生效！', 'ok');

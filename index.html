@@ -38,6 +38,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
   <script src="firebase-config.js"></script>
+  <script src="js/category-hints.js?v=1798355000"></script>
   
   <link rel="stylesheet" href="css/index.css?v=1789726000">
 
@@ -884,7 +885,18 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">類別篩選</label>
+              <div class="flex items-center justify-between mb-1">
+                <label for="search-parent" class="block text-xs font-bold text-slate-600">類別篩選</label>
+                <button type="button" data-no-highlight="true" data-print-hide="true"
+                  onmouseenter="window.CatHints && CatHints.scheduleGuideOpen(this, { mode: 'frontend', selected: document.getElementById('search-parent')?.value || '' })"
+                  onmouseleave="window.CatHints && CatHints.scheduleGuideClose()"
+                  onclick="window.CatHints && CatHints.toggleGuide(this, { mode: 'frontend', selected: document.getElementById('search-parent')?.value || '' })"
+                  class="cat-hint-trigger inline-flex items-center gap-0.5 text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 px-1.5 py-0.5 -my-0.5 rounded-full transition-colors cursor-pointer"
+                  title="查看九大分類涵蓋項目說明">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  <span>說明</span>
+                </button>
+              </div>
               <select id="search-parent" onchange="handleSearch()" class="form-input text-xs sm:text-sm py-1.5 px-2.5 w-full bg-white border border-slate-200 rounded-lg shadow-2xs">
                 <option value="">全部類別</option>
                 <option value="一、採購管理">一、採購管理</option>
@@ -1715,6 +1727,7 @@ async function showKPI(monthOffset = 0) {
 
         const bulletins = await DS.getAllBulletins();
         loadPublicDocs(false);
+        loadFrontendCategoryHints();
         state.data = {
           bulletins: bulletins,
           meta: bulletins[0]?.meta || {
@@ -3568,6 +3581,7 @@ const editableAttr = state.isEditMode ? 'contenteditable="true"' : '';
         };
         const rawTitle = (sec.title || '').replace(/^[一二三四五六七八九十]+、\s*/, '').trim();
         const displaySecNum = CANONICAL_SECNUMS[rawTitle] || sec.sectionNumber || (NUMS[secIdx] || String(secIdx + 1));
+        const hasCatHint = !!(window.CatHints && CatHints.findCategory(sec.title || rawTitle));
 
         return `
           <section id="bulletin-sec-${secIdx}" class="bg-white rounded-xl shadow-sm border border-slate-100 px-3 py-2 scroll-mt-20 transition-shadow duration-300">
@@ -3576,6 +3590,17 @@ const editableAttr = state.isEditMode ? 'contenteditable="true"' : '';
                 <span class="text-xl">${e(sec.icon)}</span>
                 <span class="text-blue-600">${e(displaySecNum)}、</span>
                 <span ${editableAttr} data-path="${bulletin.id}.sections[${secIdx}].title" class="outline-none">${e(rawTitle)}</span>
+                ${hasCatHint ? `
+                  <button type="button" data-no-highlight="true" data-print-hide="true"
+                    data-cat-title="${e(sec.title || rawTitle)}" data-cat-sub="${e(sec.subtitle || '')}"
+                    onmouseenter="window.CatHints && CatHints.scheduleTipOpen(this, this.dataset.catTitle, { mode: 'frontend', activeSubtitle: this.dataset.catSub })"
+                    onmouseleave="window.CatHints && CatHints.scheduleTipClose()"
+                    onclick="event.stopPropagation(); window.CatHints && CatHints.toggleTip(this, this.dataset.catTitle, { mode: 'frontend', activeSubtitle: this.dataset.catSub })"
+                    class="cat-hint-icon-btn inline-flex items-center justify-center w-5 h-5 rounded-full text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-all cursor-pointer align-middle"
+                    aria-label="查看「${e(rawTitle)}」涵蓋項目" title="查看「${e(rawTitle)}」涵蓋項目">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  </button>
+                ` : ''}
                 ${sec.subtitle ? `<span class="text-sm font-medium text-slate-500 px-2 py-0.5 bg-slate-100 rounded-md border border-slate-200">${e(sec.subtitle)}</span>` : ''}
               </div>
               ${hasFiles ? `
@@ -3635,7 +3660,11 @@ const editableAttr = state.isEditMode ? 'contenteditable="true"' : '';
               const dNum = CANONICAL_TOC_NUMS[rTitle] || sec.sectionNumber || (NUMS[sIdx] || String(sIdx + 1));
               const hasAtt = sec.files && sec.files.length > 0;
               return `
-                <button type="button" onclick="jumpToSection(${sIdx})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100/90 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200/80 hover:border-blue-300 transition-all cursor-pointer active:scale-95">
+                <button type="button" data-cat-title="${e(sec.title || rTitle)}" data-cat-sub="${e(sec.subtitle || '')}"
+                  onmouseenter="window.CatHints && CatHints.scheduleTipOpen(this, this.dataset.catTitle, { mode: 'frontend', activeSubtitle: this.dataset.catSub, delay: 320 })"
+                  onmouseleave="window.CatHints && CatHints.scheduleTipClose()"
+                  onclick="window.CatHints && CatHints.closeAll(); jumpToSection(${sIdx})"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100/90 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200/80 hover:border-blue-300 transition-all cursor-pointer active:scale-95">
                   <span class="text-blue-600 font-bold">${e(dNum)}、</span>
                   <span>${e(rTitle)}</span>
                   ${hasAtt ? '<span class="text-[10px] text-pink-600 font-bold" title="本段含可下載附件">📎</span>' : ''}
@@ -3895,6 +3924,50 @@ const editableAttr = state.isEditMode ? 'contenteditable="true"' : '';
 
     // ==========================================
     // 前台現代化 UI 輔助引擎（Toast / 字體縮放 / 燈箱 / 章節快跳 / 分享與列印）
+    // ==========================================
+    // 分類項目智慧提示：同步雲端詞庫並綁定快速檢索
+    // ==========================================
+    async function loadFrontendCategoryHints() {
+      if (!window.CatHints) return;
+      try {
+        if (DS.isConfigured() && typeof db !== 'undefined') {
+          const snap = await db.collection('dictionary').doc('keywords').get();
+          if (snap.exists && Array.isArray(snap.data().categories) && snap.data().categories.length > 0) {
+            CatHints.setCategories(snap.data().categories);
+          }
+        }
+      } catch (err) {
+        console.warn('Category hints fetch warning:', err);
+      }
+      CatHints.enhanceSelectOptions(document.getElementById('search-parent'));
+    }
+
+    (function initFrontendCatHints() {
+      if (!window.CatHints) return;
+      CatHints.enhanceSelectOptions(document.getElementById('search-parent'));
+      CatHints.configure({
+        onCategorySelect({ category }) {
+          const spEl = document.getElementById('search-parent');
+          if (spEl) {
+            spEl.value = category;
+            handleSearch();
+            toast(`已篩選分類「${category}」`, 'in', 2400);
+          }
+        },
+        onKeywordClick({ keyword, category }) {
+          const spEl = document.getElementById('search-parent');
+          const kwEl = document.getElementById('search-keyword');
+          const smEl = document.getElementById('search-month');
+          if (spEl && category) spEl.value = category;
+          if (kwEl) kwEl.value = keyword;
+          // 清除月份限制以便直接找到所有含此項目的歷史週報（若無限制則保留）
+          if (smEl && smEl.value) smEl.value = '';
+          handleSearch();
+          toast(`已跨月份檢索「${category} › ${keyword}」`, 'ok', 2800);
+        }
+      });
+    })();
+
     // ==========================================
     function toast(msg, type = 'in', duration = 3800) {
       const box = document.getElementById('frontend-toast-container');
