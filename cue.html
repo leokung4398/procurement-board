@@ -348,6 +348,63 @@
   .qa-q { font-weight: 800; font-size: 13.5px; color: #9A3412; margin-bottom: 5px; }
   .qa-a { font-size: 13.5px; color: #1E293B; }
 
+  .fin-proof-box {
+    margin-top: 22px;
+    background: #FFFFFF;
+    border: 2px solid #D97706;
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 4px 14px rgba(180, 83, 9, 0.08);
+  }
+  .fin-proof-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .fin-proof-title { font-size: 16px; font-weight: 900; color: #9A3412; }
+  .fin-proof-badge {
+    font-size: 12px;
+    font-weight: 800;
+    background: #FEF3C7;
+    color: #92400E;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid #F59E0B;
+  }
+  .fin-tbl-wrap { overflow-x: auto; margin-top: 8px; }
+  .fin-tbl { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 560px; }
+  .fin-tbl th {
+    background: #FFFBEB;
+    color: #78350F;
+    font-weight: 800;
+    text-align: left;
+    padding: 7px 10px;
+    border-bottom: 2px solid #F59E0B;
+  }
+  .fin-tbl td { padding: 7px 10px; border-bottom: 1px solid #E2E8F0; color: #1E293B; }
+  .fin-tbl td.num, .fin-tbl th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fin-tbl tr.total-row td {
+    background: #FEF3C7;
+    font-weight: 900;
+    color: #9A3412;
+    border-top: 2px solid #D97706;
+    border-bottom: none;
+  }
+  .fin-note {
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: #475569;
+    line-height: 1.55;
+    background: #F8FAFC;
+    border-radius: 8px;
+    padding: 8px 12px;
+    border-left: 4px solid #0F766E;
+  }
+  .fin-note a { color: #0F766E; font-weight: 800; }
+
   @media (max-width: 780px) {
     .cue-card { grid-template-columns: 1fr; gap: 8px; }
     .meta-col { flex-direction: row; align-items: center; justify-content: space-between; border-right: none; border-bottom: 1px dashed #E2E8F0; padding-bottom: 6px; padding-right: 0; }
@@ -430,6 +487,77 @@
     <span style="font-size:12px;font-weight:600;color:#CBD5E1;">被問到時：先講第一句結論、再補關鍵數據，印象分直接拉滿！</span>
   </div>
   <div class="qa-grid" id="qaRoot"></div>
+
+  <div class="fin-proof-box" id="finProofSection">
+    <div class="fin-proof-head">
+      <div class="fin-proof-title">📊 財務委員佐證速查表｜中華軟協（TISSA）官方人月單價 × 本案 179 萬明細</div>
+      <span class="fin-proof-badge">採最保守「第一類」最低係數（管銷 80% / 公費 5%）</span>
+    </div>
+    <div style="font-size:12.5px;color:#475569;margin-bottom:6px;">
+      法源依據：《機關委託資訊服務廠商評選及計費辦法》第 16 條「服務成本加公費法」｜中華民國資訊軟體服務商業同業公會（TISSA）《資訊服務委外經費估算原則》（115 年修訂版，含經常薪資＋獎金＋特休假＋雇主勞健保勞退＋管銷＋公費）。
+    </div>
+    <div class="fin-tbl-wrap">
+      <table class="fin-tbl">
+        <thead>
+          <tr>
+            <th>公會職類（本案對應角色）</th>
+            <th class="num">第一類人月（未稅）</th>
+            <th class="num">投入人月</th>
+            <th class="num">小計（未稅）</th>
+            <th>本平台對應交付實績</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>專案管理師（PM）</b></td>
+            <td class="num">223,083 元</td>
+            <td class="num">1.0 人月</td>
+            <td class="num">223,083 元</td>
+            <td>4 個月 55 次需求共創、10 單位推廣與問卷管理</td>
+          </tr>
+          <tr>
+            <td><b>資訊系統分析及設計師（SA/SD）</b></td>
+            <td class="num">203,337 元</td>
+            <td class="num">2.0 人月</td>
+            <td class="num">406,674 元</td>
+            <td>前後台架構、雲端資料表、三網域驗證與 MIS 交接手冊</td>
+          </tr>
+          <tr>
+            <td><b>軟體開發及程式設計師（PG）</b></td>
+            <td class="num">181,502 元</td>
+            <td class="num">4.5 人月</td>
+            <td class="num">816,759 元</td>
+            <td>前台快搜／手機放大、公報專區、後台編輯器與 55 次改版</td>
+          </tr>
+          <tr>
+            <td><b>資安顧問專業人員</b></td>
+            <td class="num">259,497 元</td>
+            <td class="num">1.0 人月</td>
+            <td class="num">259,497 元</td>
+            <td>三道門禁、底層永久禁刪規則、動態防窺浮水印與稽核日誌</td>
+          </tr>
+          <tr>
+            <td colspan="2"><b>未稅合計（＋ 5% 營業稅 85,301 元）</b></td>
+            <td class="num"><b>8.5 人月</b></td>
+            <td class="num"><b>1,706,013 元</b></td>
+            <td>尚不含 55 次變更單加價（若用第二類含稅逾 205 萬）</td>
+          </tr>
+          <tr class="total-row">
+            <td colspan="2">含稅委外建置行情總計（一次性成本規避）</td>
+            <td class="num">8.5 人月</td>
+            <td class="num">NT$ 1,791,314</td>
+            <td>精準對應簡報「約 179 萬」｜公司外部實支現金：$0 元</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="fin-note">
+      <b>💡 三筆獨立拆帳（絕不混算）：</b>① 一次性重置價值 <b>179 萬</b>（上表公會行情）＋ ② 年度維運費用規避 <b>34～54 萬/年</b>（免外包 15~20% 維護約與雲端主機費）＋ ③ 工時釋放 <b>18.2 萬/年</b>（520 小時 ≒ 釋出 1/4 正職人力）。<br>
+      <b>🔗 官方備查來源：</b>
+      <a href="https://www.tissa.org.tw" target="_blank" rel="noopener">中華軟體公會 TISSA 官網</a> ｜
+      <a href="https://gsmarket.adi.gov.tw/" target="_blank" rel="noopener">數發部「政府軟體採購網」（資訊服務採購→重要法規→估算編列手冊 PDF）</a>
+    </div>
+  </div>
 </div>
 
 <script>
